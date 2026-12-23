@@ -4,26 +4,21 @@
 
 ## The list does not refresh
 
-`vfox search clang -- --no-cache` fetches the version list again and prints it. vfox
-keeps each result in the plugin's cache file for `cache.availableHookDuration`, 12 hours
-by default, under a key made from the arguments. It reads that cache before it calls the
-plugin, and it writes the whole cache back after the call. So:
+vfox keeps a plain `vfox search clang` in the plugin's cache file for
+`cache.availableHookDuration`, 12 hours by default. With vfox 1.1.1 or later, a search
+with arguments is not cached: it calls the plugin every time and neither reads nor writes
+an entry. Therefore:
 
-- The first `--no-cache` run after a new release gets the new list.
-- A later `--no-cache` run may print the list it saved, for as long as its cache entry lives.
-- A plain `vfox search clang` may keep the list from before until the cache expires, even
-  right after a `--no-cache` run.
+- `vfox search clang --no-cache` clears the cached list and fetches the current one.
+- The next plain `vfox search clang` calls the plugin again, then caches that fresh list.
+- `vfox search clang -- --no-cache` does the same; the separator is optional.
 
-To ask GitHub on every search, turn vfox's cache off:
-
-``` shell
-vfox config cache.availableHookDuration 0
-```
-
-Turn it back on with `vfox config --unset cache.availableHookDuration`.
-
-`vfox search clang --no-cache` fails with `flag provided but not defined: -no-cache`.
-Put `--` before the flag, as in the README.
+With vfox 1.1.0 and earlier, use the portable form with the separator:
+`vfox search clang -- --no-cache`. Those versions cache each argument list separately,
+so a later no-cache search can reuse its own entry until it expires, and a plain search
+can keep the older list. Setting `cache.availableHookDuration` to `0` disables the
+available-hook cache globally for every plugin, not only clang. Restore the default with
+`vfox config --unset cache.availableHookDuration`.
 
 ## Failed to get versions: status 404
 
