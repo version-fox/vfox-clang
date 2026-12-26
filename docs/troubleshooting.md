@@ -4,26 +4,28 @@
 
 ## The list does not refresh
 
-`vfox search clang -- --no-cache` fetches the version list again and prints it. vfox
-keeps each result in the plugin's cache file for `cache.availableHookDuration`, 12 hours
-by default, under a key made from the arguments. It reads that cache before it calls the
-plugin, and it writes the whole cache back after the call. So:
+On vfox 1.1.1 and later, `vfox search clang --no-cache` fetches the current version list
+and prints it. Arguments after the SDK name go to the plugin, so `--` is optional. vfox
+caches only searches without arguments, for `cache.availableHookDuration` (12 hours by
+default). A search with arguments always calls the plugin and neither reads nor writes
+that cache. The plugin's `--no-cache` handling also removes the cache file, so a plain
+`vfox search clang` after it fetches the current list too.
 
-- The first `--no-cache` run after a new release gets the new list.
-- A later `--no-cache` run may print the list it saved, for as long as its cache entry lives.
-- A plain `vfox search clang` may keep the list from before until the cache expires, even
-  right after a `--no-cache` run.
+On vfox 1.1.0 and earlier, use `vfox search clang -- --no-cache`; without `--`, vfox reads
+`--no-cache` as its own option and reports `flag provided but not defined: -no-cache`.
+Those versions cache results under a key made from the arguments and write the cache back
+after calling the plugin. The first `--no-cache` run after a new release gets the new list,
+but a later one may reuse its saved list. A plain `vfox search clang` can also keep an
+older cached list after a `--no-cache` run, until that entry expires.
 
-To ask GitHub on every search, turn vfox's cache off:
+To ask GitHub on every search, including plain searches, turn vfox's cache off:
 
 ``` shell
 vfox config cache.availableHookDuration 0
 ```
 
+This setting is global: it disables the search cache for every plugin, not just clang.
 Turn it back on with `vfox config --unset cache.availableHookDuration`.
-
-`vfox search clang --no-cache` fails with `flag provided but not defined: -no-cache`.
-Put `--` before the flag, as in the README.
 
 ## Failed to get versions: status 404
 

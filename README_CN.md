@@ -27,15 +27,16 @@ vfox add clang
 vfox search clang
 ```
 
-vfox 会缓存版本列表 12 小时。要重新获取，请在 `--` 之后传入 `--no-cache`：
+vfox 会缓存无参数搜索得到的版本列表 12 小时。要重新获取：
 
 ``` shell
-vfox search clang -- --no-cache
+vfox search clang --no-cache
 ```
 
-必须写 `--`：vfox 会把以短横线开头的参数当作自己的选项解析，所以
-`vfox search clang --no-cache` 会失败。`--no-cache` 能做什么、不能做什么，参见
-[docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md#列表没有刷新)。
+在 vfox 1.1.1 及更高版本中，SDK 名称之后的参数会传给插件，因此 `--` 可写可不写。
+带参数的搜索不使用缓存，`--no-cache` 总会获取最新列表。在 vfox 1.1.0 及更早版本中，
+请使用 `vfox search clang -- --no-cache`：否则 vfox 会把以短横线开头的参数当作自己的选项解析。
+各版本的缓存行为参见 [docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md#列表没有刷新)。
 
 用 `latest` 标签安装最新版本，或安装列表中的某个版本：
 

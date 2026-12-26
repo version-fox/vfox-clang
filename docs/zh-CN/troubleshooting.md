@@ -4,21 +4,26 @@
 
 ## 列表没有刷新
 
-`vfox search clang -- --no-cache` 会重新获取版本列表并打印。vfox 会把每个结果保存在插件的缓存文件中，有效期由 `cache.availableHookDuration` 决定，默认 12 小时，缓存条目以参数组成的键来索引。vfox 在调用插件之前先读取缓存，并在调用结束后把整个缓存回写。因此：
+在 vfox 1.1.1 及更高版本中，`vfox search clang --no-cache` 会获取最新版本列表并打印。
+SDK 名称之后的参数会传给插件，因此 `--` 可写可不写。vfox 只缓存无参数的搜索，
+有效期由 `cache.availableHookDuration` 决定，默认 12 小时。带参数的搜索总会调用插件，
+既不读取也不写入该缓存。插件的 `--no-cache` 处理还会删除缓存文件，因此之后运行普通的
+`vfox search clang` 也会获取最新列表。
 
-- 新版本发布后第一次运行 `--no-cache`，会拿到新列表。
-- 之后再次运行 `--no-cache`，可能打印之前保存的列表，直到该缓存条目过期。
-- 普通的 `vfox search clang` 可能会一直显示之前的列表，即使刚运行过 `--no-cache` 也是如此，直到缓存过期。
+在 vfox 1.1.0 及更早版本中，请使用 `vfox search clang -- --no-cache`；没有 `--` 时，
+vfox 会把 `--no-cache` 当作自己的选项，并提示 `flag provided but not defined: -no-cache`。
+这些版本以参数组成的键来缓存结果，并在调用插件后回写缓存。新版本发布后第一次运行
+`--no-cache` 会拿到新列表，但之后再次运行可能复用已保存的列表。普通的
+`vfox search clang` 也可能在 `--no-cache` 运行后继续显示旧缓存，直到对应条目过期。
 
-若要让每次搜索都向 GitHub 请求，关闭 vfox 的缓存：
+若要让每次搜索（包括无参数搜索）都向 GitHub 请求，关闭 vfox 的缓存：
 
 ``` shell
 vfox config cache.availableHookDuration 0
 ```
 
+此设置是全局的：它会关闭所有插件的搜索缓存，而不只是 clang 的缓存。
 恢复默认值请运行 `vfox config --unset cache.availableHookDuration`。
-
-`vfox search clang --no-cache` 会失败并提示 `flag provided but not defined: -no-cache`。请像 README 中那样，在标志前加上 `--`。
 
 ## Failed to get versions: status 404
 

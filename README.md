@@ -29,15 +29,17 @@ List the versions and pick one:
 vfox search clang
 ```
 
-vfox keeps the list for 12 hours. To fetch it again, pass `--no-cache` after `--`:
+vfox keeps the list from a search without arguments for 12 hours. To fetch it again:
 
 ``` shell
-vfox search clang -- --no-cache
+vfox search clang --no-cache
 ```
 
-The `--` is needed: vfox reads a flag that starts with a dash as its own option, so
-`vfox search clang --no-cache` fails. See [docs/troubleshooting.md](docs/troubleshooting.md#the-list-does-not-refresh)
-for what `--no-cache` can and cannot do.
+On vfox 1.1.1 and later, arguments after the SDK name go to the plugin, so `--` is optional.
+A search with arguments is not cached, and `--no-cache` always fetches the current list.
+On vfox 1.1.0 and earlier, use `vfox search clang -- --no-cache`: vfox otherwise reads a flag
+that starts with a dash as its own option. See [docs/troubleshooting.md](docs/troubleshooting.md#the-list-does-not-refresh)
+for the cache behavior on each version.
 
 Install the latest version with the `latest` tag, or a version from the list:
 
