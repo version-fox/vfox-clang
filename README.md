@@ -37,7 +37,7 @@ vfox search clang --no-cache
 
 On vfox 1.1.1 and later, arguments after the SDK name go to the plugin, so `--` is optional.
 A search with arguments is not cached, and `--no-cache` always fetches the current list.
-On vfox 1.1.0 and earlier, use `vfox search clang -- --no-cache`: vfox otherwise reads a flag
+On vfox 0.9.1 to 1.1.0, use `vfox search clang -- --no-cache`: vfox otherwise reads a flag
 that starts with a dash as its own option. See [docs/troubleshooting.md](docs/troubleshooting.md#the-list-does-not-refresh)
 for the cache behavior on each version.
 

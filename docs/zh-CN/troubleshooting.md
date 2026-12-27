@@ -10,7 +10,7 @@ SDK 名称之后的参数会传给插件，因此 `--` 可写可不写。vfox �
 既不读取也不写入该缓存。插件的 `--no-cache` 处理还会删除缓存文件，因此之后运行普通的
 `vfox search clang` 也会获取最新列表。
 
-在 vfox 1.1.0 及更早版本中，请使用 `vfox search clang -- --no-cache`；没有 `--` 时，
+在 vfox 0.9.1 到 1.1.0 中，请使用 `vfox search clang -- --no-cache`；没有 `--` 时，
 vfox 会把 `--no-cache` 当作自己的选项，并提示 `flag provided but not defined: -no-cache`。
 这些版本以参数组成的键来缓存结果，并在调用插件后回写缓存。新版本发布后第一次运行
 `--no-cache` 会拿到新列表，但之后再次运行可能复用已保存的列表。普通的

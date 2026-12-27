@@ -16,9 +16,11 @@ local pixi = require("pixi")
 local util = require("util")
 local versions = require("versions")
 
---- Lists the versions for the platform. `vfox search clang -- --no-cache` deletes the cache file
---- first (the arguments after -- reach the hook, see vfox#808). On a platform the plugin does not
---- support nothing can be installed, so nothing is listed, and the reason is printed instead.
+--- Lists the versions for the platform. With vfox 1.1.1 and later,
+--- `vfox search clang --no-cache` deletes the cache file first: arguments after the SDK name
+--- reach the hook (on vfox 0.9.1 to 1.1.0, pass them after `--`, see vfox#808). On a platform
+--- the plugin does not support nothing can be installed, so nothing is listed, and the reason
+--- is printed instead.
 function PLUGIN:Available(ctx)
     if util.contains(ctx.args, "--no-cache") then
         versions.clearCache()

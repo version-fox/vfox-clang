@@ -11,7 +11,7 @@ default). A search with arguments always calls the plugin and neither reads nor 
 that cache. The plugin's `--no-cache` handling also removes the cache file, so a plain
 `vfox search clang` after it fetches the current list too.
 
-On vfox 1.1.0 and earlier, use `vfox search clang -- --no-cache`; without `--`, vfox reads
+On vfox 0.9.1 to 1.1.0, use `vfox search clang -- --no-cache`; without `--`, vfox reads
 `--no-cache` as its own option and reports `flag provided but not defined: -no-cache`.
 Those versions cache results under a key made from the arguments and write the cache back
 after calling the plugin. The first `--no-cache` run after a new release gets the new list,

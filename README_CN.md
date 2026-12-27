@@ -34,7 +34,7 @@ vfox search clang --no-cache
 ```
 
 在 vfox 1.1.1 及更高版本中，SDK 名称之后的参数会传给插件，因此 `--` 可写可不写。
-带参数的搜索不使用缓存，`--no-cache` 总会获取最新列表。在 vfox 1.1.0 及更早版本中，
+带参数的搜索不使用缓存，`--no-cache` 总会获取最新列表。在 vfox 0.9.1 到 1.1.0 中，
 请使用 `vfox search clang -- --no-cache`：否则 vfox 会把以短横线开头的参数当作自己的选项解析。
 各版本的缓存行为参见 [docs/zh-CN/troubleshooting.md](docs/zh-CN/troubleshooting.md#列表没有刷新)。
 
