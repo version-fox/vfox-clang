@@ -30,3 +30,6 @@ updates:
     directory: /.devcontainer
     schedule:
       interval: weekly
+    # Update Go together with the workflows and both sets of docs.
+    ignore:
+      - dependency-name: "golang"
