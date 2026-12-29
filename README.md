@@ -2,7 +2,7 @@
 
 [中文](README_CN.md) | [English](README.md)
 
-[Clang](https://clang.llvm.org/) plugin for [vfox](https://vfox.lhan.me). The clang
+[Clang](https://clang.llvm.org/) plugin for [vfox](https://vfox.dev/). The clang
 packages come from [conda-forge](https://conda-forge.org/), installed by
 [pixi](https://pixi.sh/), so `vfox search clang` lists the versions conda-forge publishes for
 your platform. Not every platform has every version; see [Platforms](#platforms).

@@ -2,7 +2,7 @@
 
 [中文](README_CN.md) | [English](README.md)
 
-[Clang](https://clang.llvm.org/) 的 [vfox](https://vfox.lhan.me) 插件。clang 包来自
+[Clang](https://clang.llvm.org/) 的 [vfox](https://vfox.dev/) 插件。clang 包来自
 [conda-forge](https://conda-forge.org/)，由 [pixi](https://pixi.sh/) 安装，因此
 `vfox search clang` 列出的是 conda-forge 为你的平台发布的版本。并非每个平台都有全部版本，参见[平台](#平台)。
 
