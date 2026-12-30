@@ -4,6 +4,13 @@
 
 What changed in each release, as a user notices it. GitHub's release pages list the pull requests.
 
+## Unreleased
+
+### Fixed
+
+- On macOS, clang 14 and 15 can now find system headers such as `stdio.h`. If `SDKROOT` is unset,
+  the plugin uses the SDK path reported by `xcrun` ([#40](https://github.com/version-fox/vfox-clang/issues/40)).
+
 ## 0.5.5 (2026-11-24)
 
 ### Added
