@@ -14,12 +14,41 @@
 
 local util = require("util")
 
+-- The conda-forge builds of clang 14 and 15 can miss the macOS SDK.
+-- Other compilers in the same shell also read SDKROOT, so only supply it
+-- for those versions and never replace the user's choice.
+local function macos_sdk(ctx)
+    if util.osType() ~= "darwin" or os.getenv("SDKROOT") ~= nil then
+        return nil
+    end
+    local info = ctx.main or (ctx.sdkInfo and ctx.sdkInfo.clang)
+    local major = info and info.version and info.version:match("^(%d+)%.")
+    if major ~= "14" and major ~= "15" then
+        return nil
+    end
+
+    local handle = io.popen("/usr/bin/xcrun --show-sdk-path 2>/dev/null", "r")
+    if handle then
+        local path = util.trim(handle:read("*a") or "")
+        handle:close()
+        if path:sub(1, 1) == "/" then
+            return path
+        end
+    end
+    return nil
+end
+
 --- Puts the clang binaries that pixi installed in the install directory on PATH.
 function PLUGIN:EnvKeys(ctx)
-    return {
+    local keys = {
         {
             key = "PATH",
             value = util.join(ctx.path, "bin"),
         },
     }
+    local sdk = macos_sdk(ctx)
+    if sdk then
+        table.insert(keys, { key = "SDKROOT", value = sdk })
+    end
+    return keys
 end
