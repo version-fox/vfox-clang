@@ -8,6 +8,7 @@
 
 ### 修复
 
+- 在 macOS 上，安装 clang 19 之前的版本时会同时安装 `ld64`，以便在 Xcode 16.3 及更高版本上链接程序。未设置 `SDKROOT` 时，clang 11 和 12 也会自动查找 SDK（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。
 - 在 macOS 上，clang 14 和 15 现在可以找到 `stdio.h` 等系统头文件了。如果未设置 `SDKROOT`，插件会使用 `xcrun` 返回的 SDK 路径（[#40](https://github.com/version-fox/vfox-clang/issues/40)）。
 
 ## 0.5.5（2026-11-24）

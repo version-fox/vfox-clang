@@ -50,20 +50,29 @@ go test -v -timeout 55m -run TestE2E .\windows
 
 在其他主机上套件会被跳过。
 
+## macOS
+
+在装有 Xcode 16.3 或更高版本的 Mac 上，从仓库根目录运行以下命令。测试在临时主目录中安装 clang 17.0.6，再编译、链接并运行一个 C 程序（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。可通过 `DEVELOPER_DIR` 选择 Xcode 版本。
+
+``` shell
+cd tests/e2e
+go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
+```
+
 ## 设置项
 
 | 设置       | 含义                                                                                               |
 | :--------- | :------------------------------------------------------------------------------------------------- |
 | `VFOX_BIN` | 使用你已有的 vfox 二进制，而不是下载固定版本（固定版本为 1.1.0；下载的压缩包会校验 SHA-256，此处的二进制不校验）。                     |
 | `TMPDIR`   | `t.TempDir()` 放置场景文件的位置。请指向一块能容纳 clang 安装的磁盘。                              |
-| `-short`   | `go test -short ./...` 会跳过两个端到端套件，只运行辅助函数的单元测试。                            |
+| `-short`   | `go test -short ./...` 会跳过所有端到端套件，只运行辅助函数的单元测试。                            |
 
 固定版本的 vfox 压缩包会缓存在用户缓存目录的 `vfox-clang-e2e/vfox-1.1.0` 下。
 
-网络命令（搜索与安装）最多重试五次，每次等待更久，因为从 GitHub 或 conda-forge 下载可能被中途切断。仍然失败的场景会显示最后一次尝试的输出。
+在 Linux 和 Windows 上，网络命令（搜索与安装）最多重试五次，每次等待更久，因为从 GitHub 或 conda-forge 下载可能被中途切断。仍然失败的场景会显示最后一次尝试的输出。
 
 ## 未覆盖的范围
 
-- macOS：离线 Lua 测试模拟了 `darwin`，glua 测试在 Linux 上运行真实的 shell。没有任何套件在 macOS 上运行 vfox。
+- macOS 链接测试在本机运行。CI 运行 Linux 和 Windows 套件。
 - Linux arm64：Linux 套件只在 x86_64 容器中运行。
 - 其他 vfox 版本：套件固定使用 1.1.0，`vfox link` 与 `--` 的行为都是以该版本验证的。

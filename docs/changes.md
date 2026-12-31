@@ -8,6 +8,9 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ### Fixed
 
+- On macOS, clang releases before 19 now install with `ld64` so they can link programs
+  with Xcode 16.3 and newer. Clang 11 and 12 also use the SDK lookup when `SDKROOT` is unset
+  ([#39](https://github.com/version-fox/vfox-clang/issues/39)).
 - On macOS, clang 14 and 15 can now find system headers such as `stdio.h`. If `SDKROOT` is unset,
   the plugin uses the SDK path reported by `xcrun` ([#40](https://github.com/version-fox/vfox-clang/issues/40)).
 

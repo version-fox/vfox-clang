@@ -14,7 +14,7 @@
 
 local util = require("util")
 
--- The conda-forge builds of clang 14 and 15 can miss the macOS SDK.
+-- The conda-forge builds of clang 11, 12, 14 and 15 can miss the macOS SDK.
 -- Other compilers in the same shell also read SDKROOT, so only supply it
 -- for those versions and never replace the user's choice.
 local function macos_sdk(ctx)
@@ -23,7 +23,7 @@ local function macos_sdk(ctx)
     end
     local info = ctx.main or (ctx.sdkInfo and ctx.sdkInfo.clang)
     local major = info and info.version and info.version:match("^(%d+)%.")
-    if major ~= "14" and major ~= "15" then
+    if major ~= "11" and major ~= "12" and major ~= "14" and major ~= "15" then
         return nil
     end
 

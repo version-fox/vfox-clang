@@ -47,6 +47,10 @@ vfox use clang@22.1.3
 
 列表中最新的版本标记为 `latest`。
 
+在 macOS 上，安装 clang 19 之前的版本时，插件会将 conda-forge 的 `ld64` 安装到同一个环境中。
+如果已安装的版本报错 `-lto_library library filename must be 'libLTO.dylib'`，
+请更新插件并重新安装该版本，例如 `vfox install --reinstall clang@17.0.6`。
+
 ## 使用本机已有的 clang
 
 如果机器上已经装了 LLVM，例如来自 Homebrew、LLVM 安装程序、apt 或 Visual Studio，
@@ -73,8 +77,8 @@ export Conda_Forge=https://prefix.dev/conda-forge
 export GITHUB_URL=https://mirror.example.com/https://github.com/
 ```
 
-在 macOS 上，clang 14 和 15 有时找不到 `stdio.h` 等系统头文件。如果未设置 `SDKROOT`，
-插件会为这两个版本运行 `xcrun --show-sdk-path` 来查找 SDK。同一 shell 中的其他编译器
+在 macOS 上，clang 11、12、14 和 15 有时找不到 `stdio.h` 等系统头文件。如果未设置 `SDKROOT`，
+插件会为这些版本运行 `xcrun --show-sdk-path` 来查找 SDK。同一 shell 中的其他编译器
 也会读取 `SDKROOT`。如果只想让该设置对一条命令生效，请使用
 `vfox exec clang@15.0.7 -- clang -c t.c`。
 
