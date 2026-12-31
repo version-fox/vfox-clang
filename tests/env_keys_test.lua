@@ -50,7 +50,18 @@ assert(keys("12.0.1")[2].value == sdk)
 assert(#keys("9.0.1") == 1)
 RUNTIME.archType = "amd64"
 assert(keys("14.0.6")[2].value == sdk)
-for _, version in ipairs({ "10.0.0", "10.0.1", "13.0.0", "16.0.0", "17.0.1", "18.1.1" }) do
+for _, version in ipairs({
+    "10.0.0",
+    "10.0.1",
+    "13.0.0",
+    -- Check both ends of each range that needs the SDK.
+    "16.0.0",
+    "16.0.5",
+    "17.0.1",
+    "17.0.5",
+    "18.1.1",
+    "18.1.7",
+}) do
     local entry = keys(version)[2]
     assert(entry and entry.key == "SDKROOT" and entry.value == sdk, "use the SDK for clang " .. version)
 end
@@ -70,7 +81,7 @@ RUNTIME.osType = "linux"
 assert(#keys("15.0.7") == 1)
 RUNTIME.osType = "windows"
 assert(#keys("14.0.6") == 1)
-assert(state.calls == 11, "do not run xcrun when the SDK is not needed")
+assert(state.calls == 14, "do not run xcrun when the SDK is not needed")
 
 RUNTIME.osType = "darwin"
 state.output = "\n"
