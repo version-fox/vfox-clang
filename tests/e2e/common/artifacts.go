@@ -51,6 +51,16 @@ type vfoxRelease struct {
 }
 
 var vfoxReleases = map[string]vfoxRelease{
+	"darwin/amd64": {
+		asset:  "vfox_" + VfoxVersion + "_macos_x86_64.tar.gz",
+		sha256: "ac4bcda2224a0f8aedf35e3ae22454dc97cf79b69899f43ef6519255a0feb7f6",
+		binary: "vfox",
+	},
+	"darwin/arm64": {
+		asset:  "vfox_" + VfoxVersion + "_macos_aarch64.tar.gz",
+		sha256: "9beb733ad636966c6d410c768407c63ffb350106eb23a8151d6fc80b9e84248e",
+		binary: "vfox",
+	},
 	"linux/amd64": {
 		asset:  "vfox_" + VfoxVersion + "_linux_x86_64.tar.gz",
 		sha256: "3b33c3c468b27bc17aecf0d6d3af24fe49fe204972984904a136a47b402a0ee4",
@@ -70,6 +80,8 @@ var vfoxReleases = map[string]vfoxRelease{
 
 // pixiAssets names pixi's release archive for each platform the suites run on.
 var pixiAssets = map[string]string{
+	"darwin/amd64":  "pixi-x86_64-apple-darwin.tar.gz",
+	"darwin/arm64":  "pixi-aarch64-apple-darwin.tar.gz",
 	"linux/amd64":   "pixi-x86_64-unknown-linux-musl.tar.gz",
 	"windows/amd64": "pixi-x86_64-pc-windows-msvc.zip",
 	"windows/arm64": "pixi-aarch64-pc-windows-msvc.zip",

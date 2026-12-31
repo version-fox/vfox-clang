@@ -103,8 +103,12 @@ end
 --- the platform's shell, so an install path with a space works.
 function pixi.command(path, version)
     local channel = util.env("Conda_Forge", "conda-forge")
+    -- Even patch releases differ in whether they bundle ld64. Ask for it in
+    -- clang's environment on macOS, without exposing it on the user's PATH.
     return util.quote(pixi.binary(path))
-        .. " global install -qc "
+        .. " global install "
+        .. (util.osType() == "darwin" and "--with ld64 " or "")
+        .. "-qc "
         .. util.quote(channel)
         .. " "
         .. util.quote("clang=" .. version)

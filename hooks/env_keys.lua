@@ -14,16 +14,25 @@
 
 local util = require("util")
 
--- The conda-forge builds of clang 14 and 15 can miss the macOS SDK.
--- Other compilers in the same shell also read SDKROOT, so only supply it
--- for those versions and never replace the user's choice.
+-- Only set SDKROOT for the builds that miss system headers. Other compilers
+-- in the same shell also read it, and patch releases can differ.
+local function needs_sdk(version)
+    local major = version and tonumber(version:match("^(%d+)%.") or "")
+    if not major then
+        return false
+    end
+    return (major >= 10 and major <= 15 and version ~= "13.0.1")
+        or (major == 16 and version ~= "16.0.6")
+        or (major == 17 and version ~= "17.0.6")
+        or (major == 18 and version ~= "18.1.8")
+end
+
 local function macos_sdk(ctx)
     if util.osType() ~= "darwin" or os.getenv("SDKROOT") ~= nil then
         return nil
     end
     local info = ctx.main or (ctx.sdkInfo and ctx.sdkInfo.clang)
-    local major = info and info.version and info.version:match("^(%d+)%.")
-    if major ~= "14" and major ~= "15" then
+    if not info or not needs_sdk(info.version) then
         return nil
     end
 

@@ -160,6 +160,35 @@ expect(
 )
 expect(pixi.silenced("cmd"), "cmd > /dev/null", "posix silenced")
 
+-- A patch release can change which linker a macOS package supplies.
+RUNTIME.osType = "darwin"
+state.env.Conda_Forge = "https://example.test/forge"
+for _, version in ipairs({
+    "9.0.1",
+    "10.0.1",
+    "11.1.0",
+    "12.0.1",
+    "13.0.1",
+    "14.0.6",
+    "15.0.7",
+    "16.0.6",
+    "17.0.6",
+    "18.1.8",
+    "19.1.0",
+    "19.1.7",
+    "20.1.0",
+    "22.1.3",
+}) do
+    expect(
+        pixi.command("/SDK dir", version),
+        "'/SDK dir/pixi' global install --with ld64 -qc 'https://example.test/forge' 'clang=" .. version .. "'",
+        "macOS linker for " .. version
+    )
+end
+state.env.Conda_Forge = nil
+RUNTIME.osType = "linux"
+expect(pixi.command("/opt", "17.0.6"), "'/opt/pixi' global install -qc 'conda-forge' 'clang=17.0.6'", "linux linker")
+
 -- Windows: the program is quoted, and the whole line is wrapped for cmd.exe.
 RUNTIME.osType = "windows"
 local windows_home = "C:\\Users\\John Doe\\.vfox\\sdks\\clang\\v-22.1.3\\clang-22.1.3"

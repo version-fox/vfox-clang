@@ -77,24 +77,36 @@ go test -v -timeout 55m -run TestE2E .\windows
 
 The suite is skipped on any other host.
 
+## macOS
+
+On a Mac with Xcode 16.3 or newer, run this check from the repository root.
+It installs clang 17.0.6, 18.1.1 and 19.1.0 in a temporary home. For each release it compiles,
+links and runs a C program that prints the compiler version
+([#39](https://github.com/version-fox/vfox-clang/issues/39)). Set `DEVELOPER_DIR` to select
+a particular Xcode installation.
+
+``` shell
+cd tests/e2e
+go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
+```
+
 ## Settings
 
 | Setting   | Meaning                                                                                                             |
 | :-------- | :------------------------------------------------------------------------------------------------------------------ |
 | `VFOX_BIN` | A vfox binary to use instead of downloading the pinned release (the pinned version is 1.1.0; a downloaded archive is checked against its SHA-256, this binary is not).          |
 | `TMPDIR`   | Where `t.TempDir()` puts the scenarios' files. Set it to a disk with room for a clang install.                      |
-| `-short`   | `go test -short ./...` skips both suites and runs the unit tests of the helpers.                                    |
+| `-short`   | `go test -short ./...` skips all suites and runs the unit tests of the helpers.                                    |
 
 The pinned vfox archive is cached in the user cache directory (`vfox-clang-e2e/vfox-1.1.0`).
 
-Network commands (search and install) are retried up to five times, waiting longer each time,
+On Linux and Windows, network commands are retried up to five times, waiting longer each time,
 because a download from GitHub or conda-forge can be cut short. A scenario that still fails shows
 the output of its last attempt.
 
 ## What is not covered
 
-- macOS: the offline Lua tests simulate `darwin`, and the glua test runs the real shell on Linux.
-  No suite runs vfox on macOS.
+- The macOS link check runs locally. CI runs the Linux and Windows suites.
 - Linux arm64: the Linux suite runs on x86_64 containers only.
 - Other vfox releases: the suites pin 1.1.0, the release the `vfox link` and `--` behavior is
   checked with.

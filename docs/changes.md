@@ -8,6 +8,10 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ### Fixed
 
+- On macOS, the plugin requests `ld64` for every clang install and finds the SDK for additional
+  releases when `SDKROOT` is unset. Some older packages still fail to link or run.
+  See [macOS limitations](../README.md#macos-limitations)
+  ([#39](https://github.com/version-fox/vfox-clang/issues/39)).
 - On macOS, clang 14 and 15 can now find system headers such as `stdio.h`. If `SDKROOT` is unset,
   the plugin uses the SDK path reported by `xcrun` ([#40](https://github.com/version-fox/vfox-clang/issues/40)).
 
