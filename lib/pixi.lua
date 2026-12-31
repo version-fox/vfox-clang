@@ -103,13 +103,11 @@ end
 --- the platform's shell, so an install path with a space works.
 function pixi.command(path, version)
     local channel = util.env("Conda_Forge", "conda-forge")
-    -- These macOS builds pass a versioned libLTO filename that Apple's linker
-    -- rejects since Xcode 16.3. Keep ld64 in clang's environment, off the user's PATH.
-    local major = tonumber(version:match("^(%d+)%.") or "")
-    local needsLinker = util.osType() == "darwin" and major and major < 19
+    -- Even patch releases differ in whether they bundle ld64. Ask for it in
+    -- clang's environment on macOS, without exposing it on the user's PATH.
     return util.quote(pixi.binary(path))
         .. " global install "
-        .. (needsLinker and "--with ld64 " or "")
+        .. (util.osType() == "darwin" and "--with ld64 " or "")
         .. "-qc "
         .. util.quote(channel)
         .. " "

@@ -52,7 +52,7 @@ go test -v -timeout 55m -run TestE2E .\windows
 
 ## macOS
 
-在装有 Xcode 16.3 或更高版本的 Mac 上，从仓库根目录运行以下命令。测试在临时主目录中安装 clang 17.0.6，再编译、链接并运行一个 C 程序（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。可通过 `DEVELOPER_DIR` 选择 Xcode 版本。
+在装有 Xcode 16.3 或更高版本的 Mac 上，从仓库根目录运行以下命令。测试在临时主目录中安装 clang 17.0.6、18.1.1 和 19.1.0，用每个版本编译、链接并运行一个输出编译器版本的 C 程序（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。可通过 `DEVELOPER_DIR` 选择 Xcode 版本。
 
 ``` shell
 cd tests/e2e

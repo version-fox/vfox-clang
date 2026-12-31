@@ -47,7 +47,7 @@ func TestE2ELink(t *testing.T) {
 	if developer := os.Getenv("DEVELOPER_DIR"); developer != "" {
 		env = append(env, "DEVELOPER_DIR="+developer)
 	}
-	run := func(program string, args ...string) string {
+	run := func(t *testing.T, program string, args ...string) string {
 		t.Helper()
 		cmd := exec.Command(program, args...)
 		cmd.Dir, cmd.Env = dir, env
@@ -57,19 +57,26 @@ func TestE2ELink(t *testing.T) {
 		}
 		return strings.TrimSpace(string(out))
 	}
-	run(vfox, "add", "--source", plugin, "clang")
-	run(vfox, "install", "clang@17.0.6", "-y")
+	run(t, vfox, "add", "--source", plugin, "clang")
 	const source = `#include <stdio.h>
-#if defined(__apple_build_version__) || __clang_major__ != 17
-#error expected conda-forge clang 17
+#ifdef __apple_build_version__
+#error expected conda-forge clang
 #endif
-int main(void) { puts("link-ok"); return 0; }
+int main(void) { puts(__clang_version__); return 0; }
 `
 	if err := os.WriteFile(filepath.Join(dir, "main.c"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	run(vfox, "exec", "clang@17.0.6", "--", "clang", "main.c", "-o", "probe")
-	if got := run(filepath.Join(dir, "probe")); got != "link-ok" {
-		t.Fatalf("program printed %q, want link-ok", got)
+	// 18.1.1 needs SDK discovery and 19.1.0 does not bundle a usable linker.
+	for _, version := range []string{"17.0.6", "18.1.1", "19.1.0"} {
+		t.Run(version, func(t *testing.T) {
+			run(t, vfox, "install", "clang@"+version, "-y")
+			probe := "probe-" + version
+			run(t, vfox, "exec", "clang@"+version, "--", "clang", "main.c", "-o", probe)
+			got, _, _ := strings.Cut(run(t, filepath.Join(dir, probe)), " ")
+			if got != version {
+				t.Fatalf("program built with clang %q, want %q", got, version)
+			}
+		})
 	}
 }

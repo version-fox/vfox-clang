@@ -50,6 +50,10 @@ assert(keys("12.0.1")[2].value == sdk)
 assert(#keys("9.0.1") == 1)
 RUNTIME.archType = "amd64"
 assert(keys("14.0.6")[2].value == sdk)
+for _, version in ipairs({ "10.0.0", "10.0.1", "13.0.0", "16.0.0", "17.0.1", "18.1.1" }) do
+    local entry = keys(version)[2]
+    assert(entry and entry.key == "SDKROOT" and entry.value == sdk, "use the SDK for clang " .. version)
+end
 local legacy = plugin:EnvKeys({ path = "/opt/clang", sdkInfo = { clang = { version = "14.0.6" } } })
 assert(legacy[2].value == sdk)
 state.env.SDKROOT = "/custom.sdk"
@@ -57,13 +61,16 @@ assert(#keys("15.0.7") == 1, "leave the user's SDKROOT alone")
 state.env.SDKROOT = nil
 assert(#keys("13.0.1") == 1)
 assert(#keys("16.0.6") == 1)
+assert(#keys("17.0.6") == 1)
+assert(#keys("18.1.8") == 1)
+assert(#keys("19.1.0") == 1)
 assert(#keys("22.1.3") == 1)
 assert(#keys(nil) == 1)
 RUNTIME.osType = "linux"
 assert(#keys("15.0.7") == 1)
 RUNTIME.osType = "windows"
 assert(#keys("14.0.6") == 1)
-assert(state.calls == 5, "do not run xcrun when the SDK is not needed")
+assert(state.calls == 11, "do not run xcrun when the SDK is not needed")
 
 RUNTIME.osType = "darwin"
 state.output = "\n"

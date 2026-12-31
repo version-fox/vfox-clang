@@ -47,7 +47,8 @@ vfox use clang@22.1.3
 
 列表中最新的版本标记为 `latest`。
 
-在 macOS 上，安装 clang 19 之前的版本时，插件会将 conda-forge 的 `ld64` 安装到同一个环境中。
+在 macOS 上，插件会让 pixi 在 clang 的环境中安装 conda-forge 的 `ld64`。
+链接器不会加入当前 shell 的 `PATH`。选择旧版本前请先查看 [macOS 限制](#macos-限制)。
 如果已安装的版本报错 `-lto_library library filename must be 'libLTO.dylib'`，
 请更新插件并重新安装该版本，例如 `vfox install --reinstall clang@17.0.6`。
 
@@ -77,8 +78,9 @@ export Conda_Forge=https://prefix.dev/conda-forge
 export GITHUB_URL=https://mirror.example.com/https://github.com/
 ```
 
-在 macOS 上，clang 11、12、14 和 15 有时找不到 `stdio.h` 等系统头文件。如果未设置 `SDKROOT`，
-插件会为这些版本运行 `xcrun --show-sdk-path` 来查找 SDK。同一 shell 中的其他编译器
+部分 macOS 软件包找不到 `stdio.h` 等系统头文件。如果未设置 `SDKROOT`，插件会为 clang 10–12、
+13.0.0、14–15、16.0.0–16.0.5、17.0.1–17.0.5 和 18.1.1–18.1.7 运行
+`xcrun --show-sdk-path` 来查找 SDK。同一 shell 中的其他编译器
 也会读取 `SDKROOT`。如果只想让该设置对一条命令生效，请使用
 `vfox exec clang@15.0.7 -- clang -c t.c`。
 
@@ -106,6 +108,21 @@ clang 所用的 conda 频道，可以是 conda-forge 的镜像，例如 `https:/
 安装路径可以包含空格，Windows 用户目录和 macOS 账户名常常如此。
 
 `vfox search clang` 列出的是你所用平台上 conda-forge 发布的版本，因此有些平台列出的版本更少。在 Windows arm64 上，列表可能只有最新的一个版本。没有 pixi 安装包的平台不列出任何版本，参见[故障排查](docs/zh-CN/troubleshooting.md#unsupported-platform-x-y)。
+
+### macOS 限制
+
+即使软件包安装成功，链接器也可能无法生成可运行的程序。在 macOS 27.0.1、Xcode 27.3 和 pixi 0.87.0
+下，以下版本在构建或运行 C 程序时失败：
+
+| 软件包 | Clang 版本 | 失败原因 |
+| :----- | :--------- | :------- |
+| `osx-64` | 9.0.1、10.0.0 | 自带的链接器无法读取 SDK 的 `libSystem.tbd`。 |
+| `osx-64` | 13.0.0、14.0.0、15.0.0–15.0.4、17.0.1 | Clang 仍调用 Apple 的链接器，后者拒绝带版本号的 libLTO 文件名。 |
+| `osx-arm64` | 11.0.0、11.0.1、12.0.0 | 安装路径含空格时，链接器生成的程序没有签名，macOS 在启动时终止了它。 |
+
+测试在搭载 Apple 芯片的 Mac 上进行，`osx-64` 软件包通过 Rosetta 运行。结果可能因 SDK 和
+pixi 选用的构建版本而异。Clang 17.0.6 在两种架构下都能构建并运行同一程序。要检查本机环境，请参见
+[macOS 链接测试](docs/zh-CN/e2e.md#macos)。
 
 ## 文档
 

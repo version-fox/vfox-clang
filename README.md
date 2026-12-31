@@ -50,7 +50,9 @@ vfox use clang@22.1.3
 
 The newest version in the list is marked `latest`.
 
-On macOS, versions before clang 19 install conda-forge's `ld64` in the same environment.
+On macOS, the plugin asks pixi to install conda-forge's `ld64` in clang's environment.
+The linker stays off your shell's `PATH`. Check the [macOS limitations](#macos-limitations)
+before picking an older release.
 If an existing install fails with `-lto_library library filename must be 'libLTO.dylib'`,
 update the plugin and reinstall that version, for example `vfox install --reinstall clang@17.0.6`.
 
@@ -80,8 +82,9 @@ export Conda_Forge=https://prefix.dev/conda-forge
 export GITHUB_URL=https://mirror.example.com/https://github.com/
 ```
 
-On macOS, clang 11, 12, 14 and 15 can miss system headers such as `stdio.h`. If `SDKROOT`
-is unset, the plugin uses `xcrun --show-sdk-path` to find the SDK for those versions.
+Some macOS packages miss system headers such as `stdio.h`. If `SDKROOT` is unset, the plugin
+uses `xcrun --show-sdk-path` for clang 10–12, 13.0.0, 14–15, 16.0.0–16.0.5, 17.0.1–17.0.5
+and 18.1.1–18.1.7.
 Other compilers in the same shell also read `SDKROOT`. To limit the setting to one
 command, use `vfox exec clang@15.0.7 -- clang -c t.c`.
 
@@ -113,6 +116,21 @@ often does.
 `vfox search clang` lists the versions that conda-forge publishes for the platform you are on, so some
 platforms list fewer. On Windows arm64 the list may hold only the newest version. A platform
 without a pixi archive lists nothing; see [troubleshooting](docs/troubleshooting.md#unsupported-platform-x-y).
+
+### macOS limitations
+
+A package can install successfully even when its linker cannot build a usable program.
+These versions failed a C build or run on macOS 27.0.1 with Xcode 27.3 and pixi 0.87.0:
+
+| Package | Clang versions | What failed |
+| :------ | :------------- | :---------- |
+| `osx-64` | 9.0.1, 10.0.0 | The bundled linker could not read the SDK's `libSystem.tbd`. |
+| `osx-64` | 13.0.0, 14.0.0, 15.0.0–15.0.4, 17.0.1 | Clang still called Apple's linker, which rejected the versioned libLTO filename. |
+| `osx-arm64` | 11.0.0, 11.0.1, 12.0.0 | With a space in the install path, the linker left an unsigned executable and macOS stopped it at launch. |
+
+The tests ran on Apple silicon, using Rosetta for `osx-64`. Results can vary with the SDK
+and the package builds pixi selects. Clang 17.0.6 built and ran the same program on both targets.
+See the [macOS link test](docs/e2e.md#macos) to check a local setup.
 
 ## Documentation
 

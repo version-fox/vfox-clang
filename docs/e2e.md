@@ -80,7 +80,8 @@ The suite is skipped on any other host.
 ## macOS
 
 On a Mac with Xcode 16.3 or newer, run this check from the repository root.
-It installs clang 17.0.6 in a temporary home, then compiles, links and runs a C program
+It installs clang 17.0.6, 18.1.1 and 19.1.0 in a temporary home. For each release it compiles,
+links and runs a C program that prints the compiler version
 ([#39](https://github.com/version-fox/vfox-clang/issues/39)). Set `DEVELOPER_DIR` to select
 a particular Xcode installation.
 
