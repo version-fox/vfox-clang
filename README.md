@@ -76,6 +76,11 @@ export Conda_Forge=https://prefix.dev/conda-forge
 export GITHUB_URL=https://mirror.example.com/https://github.com/
 ```
 
+On macOS, clang 14 and 15 can miss system headers such as `stdio.h`. If `SDKROOT`
+is unset, the plugin uses `xcrun --show-sdk-path` to find the SDK for those versions.
+Other compilers in the same shell also read `SDKROOT`. To limit the setting to one
+command, use `vfox exec clang@15.0.7 -- clang -c t.c`.
+
 ## Mirrors
 
 `GITHUB_URL` moves the GitHub downloads the plugin makes to a mirror: the version list

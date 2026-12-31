@@ -73,6 +73,11 @@ export Conda_Forge=https://prefix.dev/conda-forge
 export GITHUB_URL=https://mirror.example.com/https://github.com/
 ```
 
+在 macOS 上，clang 14 和 15 有时找不到 `stdio.h` 等系统头文件。如果未设置 `SDKROOT`，
+插件会为这两个版本运行 `xcrun --show-sdk-path` 来查找 SDK。同一 shell 中的其他编译器
+也会读取 `SDKROOT`。如果只想让该设置对一条命令生效，请使用
+`vfox exec clang@15.0.7 -- clang -c t.c`。
+
 ## 镜像
 
 `GITHUB_URL` 会把插件的 GitHub 下载改到镜像：版本列表
