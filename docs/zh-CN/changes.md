@@ -9,6 +9,7 @@
 ### 修复
 
 - 在 macOS 上，clang 14 和 15 现在可以找到 `stdio.h` 等系统头文件了。如果未设置 `SDKROOT`，插件会使用 `xcrun` 返回的 SDK 路径（[#40](https://github.com/version-fox/vfox-clang/issues/40)）。
+- `vfox install clang@18.1.8 --as mycopy` 现在可以安装 clang 18.1.8 并将副本命名为 `mycopy`。使用 `vfox install --reinstall clang@mycopy` 重装时会保留原版本（[#38](https://github.com/version-fox/vfox-clang/issues/38)）。
 
 ## 0.5.5（2026-11-24）
 
