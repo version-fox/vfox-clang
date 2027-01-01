@@ -23,6 +23,9 @@ The three CI jobs run the same five scenarios, from `tests/e2e/common/scenarios.
    directory that contains a space, and the installed `clang --version` must name the version
    (issue #5). The pixi archive is checked against the SHA-256 that pixi publishes, so the install
    prints `Verifying checksum` and no warning about a missing checksum (issue #14).
+   The test then renames the sandbox's `.vfox` directory and sets `VFOX_HOME` to its new
+   path. The old launcher must fail. After `vfox install --reinstall`, `vfox exec` must
+   report the same clang version and an `InstalledDir` under the new root (issue #30).
 5. **A system clang is detected and linked**: a fake `clang` in a folder that `CONDA_PREFIX`
    names, `vfox link --detect clang --yes` links it, `vfox list clang` shows it, and a second run
    finds nothing new. In every job the scenario sets `CONDA_PREFIX` to a folder in the sandbox, so
@@ -93,7 +96,7 @@ go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
 ## Moving an install on Windows
 
 This manual check for [#30](https://github.com/version-fox/vfox-clang/issues/30)
-uses vfox 1.1.1. The automated suites pin 1.1.0, which has no `migrate` command.
+uses `vfox migrate` in 1.1.1. The suites pinned to 1.1.0 move `VFOX_HOME` instead.
 Open a fresh PowerShell window in the repository root. Keep the temporary profile
 settings in this window only, since `migrate` moves all SDKs in the profile.
 
@@ -101,7 +104,7 @@ settings in this window only, since `migrate` moves all SDKs in the profile.
 $work = New-Item -ItemType Directory -Path "$env:TEMP/clang-$([guid]::NewGuid())" -ErrorAction Stop
 $env:USERPROFILE = $env:HOME = $work.FullName
 $env:VFOX_HOME = $null
-$env:VFOX_SDK_HOME = $null
+$env:PIXI_CACHE_DIR = "$work/pixi-cache"
 git archive --format=zip --output="$work/clang.zip" HEAD metadata.lua hooks lib
 vfox add --source "$work/clang.zip" clang
 vfox install --yes clang@23.1.7

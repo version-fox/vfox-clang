@@ -55,6 +55,8 @@ type Target interface {
 	// Put copies a file from the host to targetPath inside the target, creating
 	// the parent directories, and keeps the file's mode.
 	Put(t *testing.T, hostPath, targetPath string)
+	// Rename moves a directory within the target.
+	Rename(t *testing.T, from, to string)
 	// Exists reports whether path exists inside the target.
 	Exists(t *testing.T, path string) bool
 	// ReadFile returns the content of the file at path inside the target.

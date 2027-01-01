@@ -11,7 +11,7 @@
 1. **搜索**会从真实的 manifest 列出版本，`vfox search clang -- --no-cache` 也会列出版本（issue #3）。
 2. **HTTP 失败**会说明原因：404 会写出状态码，清单中没有列表会明确说明，镜像不可达会如实报告（issue #6）。测试中的假 GitHub 会给出各种错误的应答。
 3. **安装失败**后不会留下 `.installing` 标记和不完整的 `v-<版本>` 目录。这包括 pixi 始终失败的情况，以及清单中没有列出的版本（issue #4）。假 GitHub 提供一个 pixi 总是失败的版本。
-4. **主目录包含空格时的安装**：真实的 clang 从 conda-forge 安装到一个包含空格的主目录中，安装后的 `clang --version` 必须输出该版本号（issue #5）。pixi 的安装包会与 pixi 发布的 SHA-256 核对，因此安装会打印 `Verifying checksum`，且不会出现缺少校验和的警告（issue #14）。
+4. **主目录包含空格时的安装**：真实的 clang 从 conda-forge 安装到一个包含空格的主目录中，安装后的 `clang --version` 必须输出该版本号（issue #5）。pixi 的安装包会与 pixi 发布的 SHA-256 核对，因此安装会打印 `Verifying checksum`，且不会出现缺少校验和的警告（issue #14）。随后，测试会重命名沙箱里的 `.vfox` 目录，并将 `VFOX_HOME` 改为新路径。旧启动器应当运行失败。执行 `vfox install --reinstall` 后，`vfox exec` 应当报告相同的 clang 版本，且 `InstalledDir` 位于新目录下（issue #30）。
 5. **系统 clang 被发现并链接**：在各平台检测会查找的位置放一个假的 `clang`，`vfox link --detect clang --yes` 将其链接进来，`vfox list clang` 显示它，再次运行则不会发现新内容。每个 CI 任务中，该场景都把 `CONDA_PREFIX` 设为沙箱内的一个目录，因此 runner 自己的 LLVM 安装不会干扰结果。在 `windows-latest` 上，套件设置的 `ProgramFiles` 没有传到插件里，搜索到的是 runner 自带的 Visual Studio 与 LLVM；Windows 上的各个查找目录由插件的离线测试检查。
 
 假 GitHub 运行在宿主机上，监听 `127.0.0.1`。插件通过 `GITHUB_URL` 访问它。
@@ -62,7 +62,7 @@ go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
 ## 在 Windows 上移动安装目录
 
 这项针对 [#30](https://github.com/version-fox/vfox-clang/issues/30) 的手动检查使用
-vfox 1.1.1。自动化套件固定使用的 1.1.0 没有 `migrate` 命令。
+vfox 1.1.1 的 `migrate` 命令。固定使用 1.1.0 的自动化套件通过移动 `VFOX_HOME` 来验证恢复步骤。
 在仓库根目录新开一个 PowerShell 窗口。`migrate` 会移动当前用户配置下的所有 SDK，
 因此只在这个窗口里使用下面的临时用户目录。
 
@@ -70,7 +70,7 @@ vfox 1.1.1。自动化套件固定使用的 1.1.0 没有 `migrate` 命令。
 $work = New-Item -ItemType Directory -Path "$env:TEMP/clang-$([guid]::NewGuid())" -ErrorAction Stop
 $env:USERPROFILE = $env:HOME = $work.FullName
 $env:VFOX_HOME = $null
-$env:VFOX_SDK_HOME = $null
+$env:PIXI_CACHE_DIR = "$work/pixi-cache"
 git archive --format=zip --output="$work/clang.zip" HEAD metadata.lua hooks lib
 vfox add --source "$work/clang.zip" clang
 vfox install --yes clang@23.1.7

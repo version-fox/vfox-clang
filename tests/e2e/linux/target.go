@@ -92,6 +92,14 @@ func (c *container) Put(t *testing.T, hostPath, targetPath string) {
 	}
 }
 
+// Rename moves a directory in the container.
+func (c *container) Rename(t *testing.T, from, to string) {
+	t.Helper()
+	if result := c.exec(t, nil, "mv", from, to); result.Code != 0 {
+		t.Fatalf("rename %s to %s: %s", from, to, result.Output)
+	}
+}
+
 // Exists reports whether path exists in the container.
 func (c *container) Exists(t *testing.T, target string) bool {
 	t.Helper()

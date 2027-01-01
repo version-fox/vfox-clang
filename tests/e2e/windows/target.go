@@ -112,6 +112,14 @@ func (n *native) Put(t *testing.T, hostPath, targetPath string) {
 	}
 }
 
+// Rename moves a directory in the sandbox.
+func (n *native) Rename(t *testing.T, from, to string) {
+	t.Helper()
+	if err := os.Rename(from, to); err != nil {
+		t.Fatalf("rename %s to %s: %v", from, to, err)
+	}
+}
+
 // Exists reports whether path exists.
 func (n *native) Exists(t *testing.T, path string) bool {
 	t.Helper()

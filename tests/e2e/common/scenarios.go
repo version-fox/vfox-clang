@@ -153,7 +153,7 @@ func (s *Sandbox) requireNoLeftovers(t *testing.T, version string) {
 }
 
 // scenarioInstall installs the newest version of the real manifest, in a HOME
-// with a space, and runs the clang it installed (issue #5).
+// with a space (issue #5), then moves VFOX_HOME and checks the recovery (issue #30).
 func scenarioInstall(t *testing.T, s *Sandbox) {
 	requireHomeWithSpace(t, s)
 	s.AddPlugin(t)
@@ -172,10 +172,29 @@ func scenarioInstall(t *testing.T, s *Sandbox) {
 	requireOutput(t, install, "vfox install clang@"+latest, "Verifying checksum")
 	requireNoOutput(t, install, "vfox install clang@"+latest, "Checksum is not provided")
 
-	clang := s.T.Join(s.InstallDir(), "v-"+latest, "clang-"+latest, "bin", s.T.Exe("clang"))
+	relative := s.T.Join("v-"+latest, "clang-"+latest, "bin", s.T.Exe("clang"))
+	clang := s.T.Join(s.InstallDir(), relative)
 	version := s.T.Run(t, nil, clang, "--version")
 	requireStatus(t, version, 0, clang+" --version")
 	requireOutput(t, version, clang+" --version", "clang version "+latest)
+
+	// Move just VFOX_HOME. The launchers move with it but still point at the old environment.
+	moved := s.T.Join(s.Home, "moved .vfox")
+	s.T.Rename(t, s.VfoxHome, moved)
+	s.VfoxHome = moved
+	launcher := s.T.Join(s.InstallDir(), relative)
+	if !s.T.Exists(t, launcher) {
+		t.Fatalf("missing launcher after moving VFOX_HOME: %s", launcher)
+	}
+	stale := s.T.Run(t, nil, launcher, "--version")
+	requireFailure(t, stale, "clang --version after moving VFOX_HOME")
+
+	reinstall := s.VfoxRetry(t, nil, "install", "--reinstall", "--yes", "clang@"+latest)
+	requireStatus(t, reinstall, 0, "vfox install --reinstall clang@"+latest)
+	// vfox 1.1.0 on Windows needs the .exe suffix for exec.
+	recovered := s.Vfox(t, nil, "exec", "clang@"+latest, "--", s.T.Exe("clang"), "--version")
+	requireStatus(t, recovered, 0, "vfox exec after reinstall")
+	requireOutput(t, recovered, "vfox exec after reinstall", "clang version "+latest, "InstalledDir: "+s.InstallDir())
 }
 
 // scenarioDetect puts a clang in a folder that CONDA_PREFIX names, then links it
