@@ -187,7 +187,13 @@ func mergedEnvironment(env map[string]string) []string {
 func NewFactory() common.Factory {
 	return func(t *testing.T) common.Target {
 		t.Helper()
-		target := &native{root: t.TempDir()}
+		// TEMP on Windows runners can contain an 8.3 alias (RUNNER~1).
+		// Use the long name that clang reports in InstalledDir.
+		root, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatalf("resolve temporary directory: %v", err)
+		}
+		target := &native{root: root}
 		target.Mkdir(t, target.Work())
 		target.Mkdir(t, target.Home())
 		return target
