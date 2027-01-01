@@ -112,6 +112,14 @@ func (n *native) Put(t *testing.T, hostPath, targetPath string) {
 	}
 }
 
+// Rename moves a directory in the sandbox.
+func (n *native) Rename(t *testing.T, from, to string) {
+	t.Helper()
+	if err := os.Rename(from, to); err != nil {
+		t.Fatalf("rename %s to %s: %v", from, to, err)
+	}
+}
+
 // Exists reports whether path exists.
 func (n *native) Exists(t *testing.T, path string) bool {
 	t.Helper()
@@ -179,7 +187,13 @@ func mergedEnvironment(env map[string]string) []string {
 func NewFactory() common.Factory {
 	return func(t *testing.T) common.Target {
 		t.Helper()
-		target := &native{root: t.TempDir()}
+		// TEMP on Windows runners can contain an 8.3 alias (RUNNER~1).
+		// Use the long name that clang reports in InstalledDir.
+		root, err := filepath.EvalSymlinks(t.TempDir())
+		if err != nil {
+			t.Fatalf("resolve temporary directory: %v", err)
+		}
+		target := &native{root: root}
 		target.Mkdir(t, target.Work())
 		target.Mkdir(t, target.Home())
 		return target

@@ -52,6 +52,10 @@ vfox use clang@22.1.3
 如果已安装的版本报错 `-lto_library library filename must be 'libLTO.dylib'`，
 请更新插件并重新安装该版本，例如 `vfox install --reinstall clang@17.0.6`。
 
+执行 `vfox migrate` 或移动 vfox 主目录后，请逐一重装通过插件安装的 clang 版本，
+例如 `vfox install --reinstall --yes clang@23.1.7`。
+[启动器仍指向原目录](docs/zh-CN/troubleshooting.md#移动目录后-clang-无法启动)。
+
 ## 使用本机已有的 clang
 
 如果机器上已经装了 LLVM，例如来自 Homebrew、LLVM 安装程序、apt 或 Visual Studio，
