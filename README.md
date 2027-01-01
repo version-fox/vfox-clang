@@ -56,6 +56,10 @@ before picking an older release.
 If an existing install fails with `-lto_library library filename must be 'libLTO.dylib'`,
 update the plugin and reinstall that version, for example `vfox install --reinstall clang@17.0.6`.
 
+After `vfox migrate` or a move of the vfox home, reinstall each clang version
+installed by the plugin, for example `vfox install --reinstall --yes clang@23.1.7`.
+The [launchers still point to the old directory](docs/troubleshooting.md#clang-stops-working-after-a-move).
+
 ## Use a clang that is already installed
 
 If LLVM is already on the machine, for example from Homebrew, the LLVM installer, apt or

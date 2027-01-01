@@ -116,6 +116,26 @@ mirror. Run the same command again.
 - `clang --version` must print `clang version X.Y.Z`. Apple's clang is never used.
 - An installation under `.vfox` is never reported, because vfox installed it.
 
+## Clang stops working after a move
+
+After `vfox migrate` or a move of the vfox home, `clang --version` can fail with
+`No such file or directory` or `Couldn't spawn the child process`. If the original
+directory still exists, the command can silently run the old copy.
+
+The [pixi launchers](https://pixi.sh/latest/global_tools/trampolines/) in `bin`
+read absolute paths from `bin/trampoline_configuration/*.json`. Moving the files
+leaves those paths unchanged. Run `vfox list clang` and reinstall each affected
+version at its final location. For example, for 23.1.7, run
+
+``` shell
+vfox install --reinstall --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+```
+
+Check that `InstalledDir` is under the new root. Reinstalling can download the
+packages again. This applies to versions installed with `vfox install`. A system
+clang added with [`vfox link`](link.md) has its own installation directory.
+
 ## An install was interrupted
 
 If vfox was killed in the middle of an install, it leaves an `.installing` marker and a

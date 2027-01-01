@@ -90,6 +90,38 @@ cd tests/e2e
 go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
 ```
 
+## Moving an install on Windows
+
+This manual check for [#30](https://github.com/version-fox/vfox-clang/issues/30)
+uses vfox 1.1.1. The automated suites pin 1.1.0, which has no `migrate` command.
+Open a fresh PowerShell window in the repository root. Keep the temporary profile
+settings in this window only, since `migrate` moves all SDKs in the profile.
+
+``` powershell
+$work = New-Item -ItemType Directory -Path "$env:TEMP/clang-$([guid]::NewGuid())" -ErrorAction Stop
+$env:USERPROFILE = $env:HOME = $work.FullName
+$env:VFOX_HOME = $null
+$env:VFOX_SDK_HOME = $null
+git archive --format=zip --output="$work/clang.zip" HEAD metadata.lua hooks lib
+vfox add --source "$work/clang.zip" clang
+vfox install --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+vfox migrate "$work/moved root"
+if ($LASTEXITCODE -ne 0) { throw "Migration failed" }
+vfox exec clang@23.1.7 -- clang --version
+```
+
+The first run should print 23.1.7. After migration the launcher still uses the
+old path and fails with `os error 3`. In the same window, run
+
+``` powershell
+vfox install --reinstall --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+```
+
+Check for version 23.1.7 and an `InstalledDir` under `moved root`. Close this
+window to restore the original profile settings.
+
 ## Settings
 
 | Setting   | Meaning                                                                                                             |

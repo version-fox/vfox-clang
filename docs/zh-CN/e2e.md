@@ -59,6 +59,38 @@ cd tests/e2e
 go test -count=1 -v -timeout 15m -run TestE2ELink ./macos
 ```
 
+## 在 Windows 上移动安装目录
+
+这项针对 [#30](https://github.com/version-fox/vfox-clang/issues/30) 的手动检查使用
+vfox 1.1.1。自动化套件固定使用的 1.1.0 没有 `migrate` 命令。
+在仓库根目录新开一个 PowerShell 窗口。`migrate` 会移动当前用户配置下的所有 SDK，
+因此只在这个窗口里使用下面的临时用户目录。
+
+``` powershell
+$work = New-Item -ItemType Directory -Path "$env:TEMP/clang-$([guid]::NewGuid())" -ErrorAction Stop
+$env:USERPROFILE = $env:HOME = $work.FullName
+$env:VFOX_HOME = $null
+$env:VFOX_SDK_HOME = $null
+git archive --format=zip --output="$work/clang.zip" HEAD metadata.lua hooks lib
+vfox add --source "$work/clang.zip" clang
+vfox install --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+vfox migrate "$work/moved root"
+if ($LASTEXITCODE -ne 0) { throw "Migration failed" }
+vfox exec clang@23.1.7 -- clang --version
+```
+
+第一次运行应显示 23.1.7。迁移后启动器仍使用旧路径，报 `os error 3`。
+在同一窗口运行
+
+``` powershell
+vfox install --reinstall --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+```
+
+确认版本为 23.1.7，且 `InstalledDir` 位于 `moved root` 下。
+关闭该窗口即可恢复原来的用户环境。
+
 ## 设置项
 
 | 设置       | 含义                                                                                               |

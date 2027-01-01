@@ -81,6 +81,25 @@ vfox 以 `<系统>-<架构>` 的形式报告平台，例如 `freebsd-amd64`，�
 - `clang --version` 必须输出 `clang version X.Y.Z`。Apple 自带的 clang 永远不会被使用。
 - `.vfox` 下的安装永远不会被报告，因为它们是 vfox 安装的。
 
+## 移动目录后 clang 无法启动
+
+执行 `vfox migrate` 或移动 vfox 主目录后，`clang --version` 可能报
+`No such file or directory` 或 `Couldn't spawn the child process`。
+如果原目录仍然存在，命令还可能在没有提示的情况下运行旧副本。
+
+`bin` 中的 [pixi 启动器](https://pixi.sh/latest/global_tools/trampolines/)
+从 `bin/trampoline_configuration/*.json` 读取绝对路径。移动文件后，这些路径不会自动更新。
+运行 `vfox list clang`，在新位置逐一重装受影响的版本。以 23.1.7 为例，运行
+
+``` shell
+vfox install --reinstall --yes clang@23.1.7
+vfox exec clang@23.1.7 -- clang --version
+```
+
+检查 `InstalledDir` 是否位于新目录下。重装可能需要重新下载软件包。
+这些步骤适用于通过 `vfox install` 安装的版本。
+通过 [`vfox link`](link.md) 添加的系统 clang 有独立的安装目录。
+
 ## 安装被中断
 
 如果 vfox 在安装过程中被强制结束，它会在缓存目录中为该版本留下一个 `.installing` 标记和一个不完整的 `v-<版本>` 目录。下一次对同一版本执行 `vfox install` 时，会先删除不完整的目录，然后从头开始。vfox 报告为错误的安装失败则会自行清理。
