@@ -113,13 +113,28 @@ local function visual_studio_roots(program_files)
     return roots
 end
 
+--- Returns an environment variable that holds a path, or nil. A leading ~ is the home
+--- directory, as in mise, which reads the value without a shell to expand it.
+local function env_path(name)
+    local path = util.env(name, nil)
+    local home = util.env(util.isWindows() and "USERPROFILE" or "HOME", nil)
+    if path == nil or home == nil then
+        return path
+    end
+    if path == "~" or path:find(util.isWindows() and "^~[/\\]" or "^~/") then
+        path = home .. path:sub(2)
+        return util.isWindows() and (path:gsub("/", "\\")) or path
+    end
+    return path
+end
+
 --- Returns the clang installs of mise: those of its own clang, whose files are in
 --- Library on Windows, and those it made through this plugin. Only full versions are
 --- listed, as 20 and latest are aliases of them.
 local function mise_roots()
-    local data = util.env("MISE_DATA_DIR", nil)
+    local data = env_path("MISE_DATA_DIR")
     if data == nil then
-        local share = util.env("XDG_DATA_HOME", nil)
+        local share = env_path("XDG_DATA_HOME")
         if share == nil and util.isWindows() then
             share = util.env("LOCALAPPDATA", nil)
         elseif share == nil and util.env("HOME", nil) ~= nil then

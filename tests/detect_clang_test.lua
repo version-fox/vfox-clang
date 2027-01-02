@@ -184,11 +184,16 @@ expect(#detect.find_all(), 0, "windows vfox install is out")
 
 -- mise: full versions of its own clang and of this plugin's installs, not the aliases
 -- that point at them. MISE_DATA_DIR comes before XDG_DATA_HOME, which comes before HOME.
+-- As in mise, a leading ~ is the home directory, and ~u is a name like any other.
 for _, os_type in ipairs({ "linux", "darwin" }) do
     for _, case in ipairs({
         { data = "/home/u/.local/share/mise", env = {} },
         { data = "/xdg/mise", env = { XDG_DATA_HOME = "/xdg" } },
         { data = "/mise data", env = { XDG_DATA_HOME = "/xdg", MISE_DATA_DIR = "/mise data" } },
+        { data = "/home/u/mise data", env = { XDG_DATA_HOME = "/xdg", MISE_DATA_DIR = "~/mise data" } },
+        { data = "/home/u", env = { MISE_DATA_DIR = "~" } },
+        { data = "/home/u/xdg/mise", env = { XDG_DATA_HOME = "~/xdg" } },
+        { data = "~u/mise", env = { MISE_DATA_DIR = "~u/mise" } },
     }) do
         reset(os_type)
         state.env = case.env
@@ -214,10 +219,13 @@ for _, case in ipairs({
     { data = "C:\\Users\\John Doe\\AppData\\Local\\mise", env = {} },
     { data = "D:\\xdg\\mise", env = { XDG_DATA_HOME = "D:\\xdg" } },
     { data = "D:\\mise", env = { XDG_DATA_HOME = "D:\\xdg", MISE_DATA_DIR = "D:\\mise" } },
+    { data = "C:\\Users\\John Doe\\data\\mise", env = { MISE_DATA_DIR = "~/data/mise" } },
+    { data = "C:\\Users\\John Doe\\data\\mise", env = { MISE_DATA_DIR = "~\\data\\mise" } },
 }) do
     reset("windows")
     state.env = case.env
     state.env.LOCALAPPDATA = "C:\\Users\\John Doe\\AppData\\Local"
+    state.env.USERPROFILE = "C:\\Users\\John Doe"
     local own = case.data .. "\\installs\\clang"
     local through_plugin = case.data .. "\\installs\\vfox-version-fox-vfox-clang"
     state.children[own] = { "20", "20.1.8" }
