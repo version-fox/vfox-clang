@@ -150,6 +150,88 @@ expect(#listed, 0, "the search on an unsupported platform lists no version")
 expect(#printedSearch, 1, "the search on an unsupported platform prints the reason once")
 assert(printedSearch[1]:find("Unsupported platform: freebsd-amd64.", 1, true), printedSearch[1])
 
+-- On musl (Alpine) conda-forge's clang cannot start: both hooks print the reason once, which names
+-- glibc and the way out, and request nothing. vfox does not name the C library, so ldd is asked.
+-- The answers are the ones of Alpine and of Debian 13.
+local realPopen = io.popen
+local function withLdd(output, hook)
+    local lines = {}
+    io.popen = function(command)
+        expect(command, "ldd --version 2>&1", "the command that names the C library")
+        if output == nil then
+            error("popen not supported")
+        end
+        return {
+            read = function()
+                return output
+            end,
+            close = function() end,
+        }
+    end
+    print = function(...)
+        table.insert(lines, table.concat({ ... }, "\t"))
+    end
+    local ok, result = pcall(hook)
+    print = realPrint
+    io.popen = realPopen
+    assert(ok, tostring(result))
+    return result, lines
+end
+local function preInstall()
+    return plugin:PreInstall({ version = "22.1.3" })
+end
+local function available()
+    return plugin:Available({ args = {} })
+end
+
+local MUSL = "musl libc (x86_64)\nVersion 1.2.5\nDynamic Program Loader\n"
+local GLIBC = "ldd (Debian GLIBC 2.41-12+deb13u4) 2.41\n"
+local requestsBeforeMusl = #state.requested
+local onMusl, reasons = withLdd(MUSL, preInstall)
+expect(onMusl, nil, "musl returns no result")
+expect(#reasons, 1, "musl prints the reason once")
+assert(reasons[1]:find("needs glibc", 1, true), "the reason names glibc: " .. reasons[1])
+assert(reasons[1]:find("`vfox link --detect clang`", 1, true), "the reason names the way out: " .. reasons[1])
+local listedOnMusl, searchReasons = withLdd(MUSL, available)
+expect(#listedOnMusl, 0, "the search on musl lists no version")
+expect(#searchReasons, 1, "the search on musl prints the reason once")
+expect(searchReasons[1], reasons[1], "the search prints the reason the install prints")
+expect(#state.requested, requestsBeforeMusl, "musl requests nothing")
+
+-- vfox before 1.0.0 crashes on nil, so it gets an empty table, which vfox.test hands back with
+-- vfox's own fields in it, all without a value.
+local realVersion = RUNTIME.version
+for version, old in pairs({ ["0.5.1"] = true, ["0.10.0"] = true, ["1.0.0"] = false, ["1.1.1"] = false }) do
+    RUNTIME.version = version
+    for label, request in pairs({
+        ["a musl system"] = function()
+            return withLdd(MUSL, preInstall)
+        end,
+        ["an unlisted version"] = function()
+            return withLdd(GLIBC, function()
+                return plugin:PreInstall({ version = "1.0.0" })
+            end)
+        end,
+    }) do
+        local answer = request()
+        label = label .. " with vfox " .. version
+        expect(type(answer), old and "table" or "nil", label)
+        expect(answer and answer.version, old and "" or nil, label .. ", the version")
+        expect(answer and answer.url, old and "" or nil, label .. ", the archive")
+    end
+end
+RUNTIME.version = realVersion
+
+-- With glibc, or when ldd cannot be asked, nothing changes. Other systems are not asked at all.
+state.checksum = { status_code = 404, body = "Not Found" }
+for _, output in ipairs({ GLIBC, "sh: 1: ldd: not found\n", false }) do
+    expect(withLdd(output or nil, preInstall).version, "22.1.3", "installs where ldd says " .. tostring(output))
+    expect(#withLdd(output or nil, available), 2, "lists where ldd says " .. tostring(output))
+end
+RUNTIME.osType = "darwin"
+expect(withLdd(MUSL, preInstall).version, "22.1.3", "macOS does not ask ldd")
+RUNTIME.osType = "linux"
+
 -- Windows arm64 has a list of its own: 22.1.3 is not published there, so it is refused, and
 -- latest is the newest version that is.
 state.answer = {

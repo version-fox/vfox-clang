@@ -42,6 +42,16 @@ local function fetchChecksum(url)
     return sha256
 end
 
+--- Returns what PreInstall answers when it refuses a request. nil makes vfox stop with its own
+--- message, but vfox before 1.0.0 can crash on it. Those releases stop at an empty table, which
+--- vfox 1.0.0 to 1.1.0 would go on to install.
+local function refusal()
+    if tostring(RUNTIME.version):match("^v?0%.") then
+        return {}
+    end
+    return nil
+end
+
 --- Resolves the requested version against the list and tells vfox where pixi is, and the SHA-256
 --- that pixi publishes for the archive, which vfox checks before it unpacks the archive.
 --- On a platform the plugin does not support, it prints the reason and returns no result.
@@ -51,7 +61,7 @@ function PLUGIN:PreInstall(ctx)
         -- An error raised here reaches the user with a Lua stack traceback. A hook that returns
         -- no result stops the install too, and vfox then prints its own message after the reason.
         print(reason)
-        return nil
+        return refusal()
     end
 
     local list = versions.fetch()
@@ -67,7 +77,7 @@ function PLUGIN:PreInstall(ctx)
                 .. tostring(ctx.version)
                 .. ". Run `vfox search clang` to list the versions for this platform."
         )
-        return nil
+        return refusal()
     end
 
     return {

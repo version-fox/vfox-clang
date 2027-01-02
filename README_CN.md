@@ -10,7 +10,8 @@
 
 - [vfox](https://github.com/version-fox/vfox) 0.5.1 或更高版本。若要使用本机已有的 clang
   （`vfox link --detect clang`），需要 vfox 1.1.0 或更高版本，参见 [docs/zh-CN/link.md](docs/zh-CN/link.md)。
-- Linux（x86_64、arm64）、macOS（x86_64、arm64）或 Windows（x86_64、arm64）。
+- 使用 glibc 的 Linux（x86_64、arm64）、macOS（x86_64、arm64）或 Windows（x86_64、arm64）。在 Alpine 等使用 musl 的
+  Linux 系统上，请[使用发行版自带的 clang](docs/zh-CN/troubleshooting.md#unsupported-system-conda-forges-clang-needs-glibc)。
 - 安装时需要能访问 GitHub 与 conda-forge。网络慢或被阻断时，参见 [镜像](#镜像)。
 
 ## 安装
@@ -108,6 +109,8 @@ clang 所用的 conda 频道，可以是 conda-forge 的镜像，例如 `https:/
 | macOS   | arm64  | `pixi-aarch64-apple-darwin.tar.gz`       |
 | Windows | x86_64 | `pixi-x86_64-pc-windows-msvc.zip`        |
 | Windows | arm64  | `pixi-aarch64-pc-windows-msvc.zip`       |
+
+Linux 安装包名称中的 `-musl` 指的是 pixi 自身的静态构建，它安装的 clang 需要 glibc。
 
 安装路径可以包含空格，Windows 用户目录和 macOS 账户名常常如此。
 

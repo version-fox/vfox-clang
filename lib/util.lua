@@ -33,6 +33,18 @@ function util.isWindows()
     return RUNTIME.osType == "windows"
 end
 
+--- Reports whether this Linux system uses musl instead of glibc. vfox does not name the C library,
+--- so ldd is asked: musl's prints "musl libc". When ldd cannot be asked, the answer is no.
+function util.isMusl()
+    local ok, output = pcall(function()
+        local handle = assert(io.popen("ldd --version 2>&1", "r"))
+        local text = handle:read("*a")
+        handle:close()
+        return text
+    end)
+    return ok and output ~= nil and output:find("musl", 1, true) ~= nil
+end
+
 --- Returns an environment variable with its blanks removed, or fallback when
 --- the variable is unset or blank.
 function util.env(name, fallback)

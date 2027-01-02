@@ -16,6 +16,8 @@
 - `vfox search clang` 现在会列出 22.1.4 至 22.1.8 和 23.1.0 至 23.1.5，这些版本也可以安装了。此前更新版本列表时只会加入当时最新的版本，其余版本都被漏掉。插件会下载该列表，因此 0.5.5 同样受益（[#27](https://github.com/version-fox/vfox-clang/issues/27)）。
 - 在 macOS 上，每次安装 clang 时插件都会请求安装 `ld64`。未设置 `SDKROOT` 时，插件还会为更多版本查找 SDK。部分旧版软件包仍无法链接或运行程序，参见 [macOS 限制](../../README_CN.md#macos-限制)（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。
 - 在 macOS 上，clang 14 和 15 现在可以找到 `stdio.h` 等系统头文件了。如果未设置 `SDKROOT`，插件会使用 `xcrun` 返回的 SDK 路径（[#40](https://github.com/version-fox/vfox-clang/issues/40)）。
+- 在 Alpine 等使用 musl 的 Linux 系统上，`vfox install clang` 与 `vfox search clang` 会以一条消息停止，消息说明需要 glibc，并给出 `vfox link --detect clang`。此前，安装在 x86_64 上以 Lua 栈回溯结束，在 arm64 上则对一个无法启动的 clang 报告成功（[#29](https://github.com/version-fox/vfox-clang/issues/29)）。参见[故障排查](troubleshooting.md#unsupported-system-conda-forges-clang-needs-glibc)。
+- 插件拒绝安装时（例如 `vfox search clang` 未列出的版本），0.6.10 至 0.10.0 等较旧的 vfox 不再崩溃。
 
 ## 0.5.5（2026-11-24）
 

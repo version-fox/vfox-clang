@@ -71,6 +71,19 @@ pixi 无法从 conda 频道安装 clang。错误信息中会显示失败的命�
 
 vfox 以 `<系统>-<架构>` 的形式报告平台，例如 `freebsd-amd64`，错误信息会写出该平台。插件支持 Linux x86_64 与 arm64、macOS x86_64 与 arm64，以及 Windows x86_64 与 arm64。在其他平台上，安装会在下载任何内容之前停止。信息之后的 `no installable runtime provided` 是 vfox 对这次停止的报告。`vfox search clang` 在这类平台上不列出任何版本，并打印同样的消息。
 
+## Unsupported system: conda-forge's clang needs glibc
+
+该系统的 C 库是 musl（例如 Alpine），而 conda-forge 的 Linux 版 clang 是为 glibc 构建的。插件根据 `ldd --version` 的输出识别 musl。安装会在下载任何内容之前停止，`vfox search clang` 不列出任何版本。`vfox install clang@latest` 只会打印 `no available versions`，因为 vfox 在查找最新版本时不显示该消息。
+
+请改用发行版自带的 clang。在 Alpine 上：
+
+``` shell
+apk add clang
+vfox link --detect clang
+```
+
+这需要 vfox 1.1.0 或更高版本，参见 [link.md](link.md)。
+
 ## unexpected EOF while downloading
 
 下载过程中连接被切断，多见于网络不稳定或镜像。请重新运行同一条命令。

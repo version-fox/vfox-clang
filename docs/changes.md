@@ -27,6 +27,13 @@ What changed in each release, as a user notices it. GitHub's release pages list 
   ([#39](https://github.com/version-fox/vfox-clang/issues/39)).
 - On macOS, clang 14 and 15 can now find system headers such as `stdio.h`. If `SDKROOT` is unset,
   the plugin uses the SDK path reported by `xcrun` ([#40](https://github.com/version-fox/vfox-clang/issues/40)).
+- On Alpine and other Linux systems with musl, `vfox install clang` and `vfox search clang` stop with a
+  message that names glibc and `vfox link --detect clang`. Before, the install ended in a Lua stack
+  traceback on x86_64, and on arm64 it reported success for a clang that could not start
+  ([#29](https://github.com/version-fox/vfox-clang/issues/29)). See
+  [troubleshooting.md](troubleshooting.md#unsupported-system-conda-forges-clang-needs-glibc).
+- Older vfox releases, such as 0.6.10 to 0.10.0, no longer crash when the plugin refuses an install, for
+  example of a version that `vfox search clang` does not list.
 
 ## 0.5.5 (2026-11-24)
 

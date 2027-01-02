@@ -65,7 +65,7 @@ vfox link --detect clang --yes                 # 列出该目录下的 installs/
 - 每个已有文件顶部的 Apache 2.0 许可证头都要保留，新文件请从 `lib/util.lua` 复制。缺少许可证头时许可证检查会失败。
 - 使用 stylua 格式化；`stylua.toml` 设定每行 120 列、四个空格缩进。
 - 模块返回一个表，钩子调用这些模块。共用的辅助函数放在 `lib/util.lua`。
-- 不要调用 `os.exit`。退出进程会跳过 vfox 的清理，于是失败的安装会留下标记和不完整的目录（issue #4）。失败时应当抛出错误，并写明出了什么问题。钩子中抛出的错误会附带 Lua 栈回溯，因此对于插件无法满足的请求（例如不支持的平台，或平台列表中没有的版本），应当打印原因且不返回任何结果，参见 `hooks/pre_install.lua`；vfox 随后会以它自己的消息停止安装。
+- 不要调用 `os.exit`。退出进程会跳过 vfox 的清理，于是失败的安装会留下标记和不完整的目录（issue #4）。失败时应当抛出错误，并写明出了什么问题。钩子中抛出的错误会附带 Lua 栈回溯，因此对于插件无法满足的请求（例如不支持的平台，或平台列表中没有的版本），应当打印原因且不返回任何结果；请使用 `hooks/pre_install.lua` 中的 `refusal`，因为 1.0.0 之前的 vfox 遇到 `nil` 可能会崩溃。vfox 随后会以它自己的消息停止安装。
 - 传给 shell 的每个路径和参数都要用 `util.quote` 加引号：Unix 上是单引号，Windows 上是 cmd.exe 所需的双引号。在 Windows 上，传给 `os.execute` 的命令行不要以引号开头：cmd.exe 会去掉这种命令行最外层的引号，而 mise 还会自己再加一对（参见 `pixi.silenced`）。
 - mise 也会运行这些钩子。它使用 Lua 5.1，没有 vfox 额外提供的函数，例如 `os.setenv`。
 - 读取命令输出时用 `read("*a")` 整体读取，再自行切分行。Windows 上 vfox 的 `io.popen` 句柄只有 `read` 和 `close`，`lines` 只存在于 Unix。在 Linux 上调用 `lines` 的测试会通过，同样的代码却会在 Windows runner 上失败。

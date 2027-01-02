@@ -44,16 +44,24 @@ end
 --- Names the platforms the plugin installs clang on, in the reason for any other platform.
 local SUPPORTED = "Linux x86_64 and arm64, macOS x86_64 and arm64, and Windows x86_64 and arm64"
 
+--- The reason on a musl system. pixi itself runs there, but conda-forge's clang does not.
+local NEEDS_GLIBC = "Unsupported system: conda-forge's clang needs glibc, and this system uses musl. "
+    .. "Install the clang of your distribution, then run `vfox link --detect clang` to use it."
+
 --- Returns the archive name of pixi's latest release for the platform. Each
 --- platform name is one vfox reports: darwin is macOS, and vfox never says macos.
 --- For a platform the plugin does not support it returns nil and the reason, which
---- names the platform and the supported ones. No error is raised.
+--- names the platform and the supported ones, and on Linux with musl the reason names
+--- glibc. No error is raised.
 function pixi.asset(osType, archType)
     local arch = ARCHITECTURES[archType]
     if arch ~= nil then
         if osType == "darwin" then
             return "pixi-" .. arch .. "-apple-darwin.tar.gz"
         elseif osType == "linux" then
+            if util.isMusl() then
+                return nil, NEEDS_GLIBC
+            end
             return "pixi-" .. arch .. "-unknown-linux-musl.tar.gz"
         elseif osType == "windows" then
             return "pixi-" .. arch .. "-pc-windows-msvc.zip"
