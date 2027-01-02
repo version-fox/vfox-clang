@@ -56,6 +56,22 @@ vfox use clang@22.1.3
 例如 `vfox install --reinstall --yes clang@23.1.7`。
 [启动器仍指向原目录](docs/zh-CN/troubleshooting.md#移动目录后-clang-无法启动)。
 
+## C++
+
+`clang++` 会随 `clang` 一起安装，版本相同。它使用下表所列的 C++ 标准库。我们用一个小程序测试了每个主版本中最早和最新的发行版：
+
+| 平台 | C++ 标准库 | 能构建该程序的版本 |
+| :--- | :--------- | :----------------- |
+| Linux | 随 clang 从 conda-forge 安装 | 19.1.0 及更高版本；更早的版本见下文 |
+| macOS | Xcode 自带 | 在 x86_64 上搭配 Xcode 16.4 时为 16.0.0 及更高版本，17.0.1 除外（参见 [macOS 限制](#macos-限制)） |
+| Windows | Visual Studio 自带，需要安装其 C++ 生成工具 | 搭配 Visual Studio 2026（MSVC 14.52）时为 22.1.0 及更高版本，它会拒绝更早的版本 |
+
+在 Linux 上，clang 18 及更早版本需要使用系统的 C++ 库。请安装发行版的 `g++`，并让 `clang++` 使用它。在 Debian 13（x86_64）上，9.0.1 至 18.1.8 用以下命令构建成功：
+
+``` shell
+clang++ --gcc-toolchain=/usr --sysroot=/ main.cpp -o main
+```
+
 ## 使用本机已有的 clang
 
 如果机器上已经装了 LLVM，例如来自 Homebrew、LLVM 安装程序、apt 或 Visual Studio，

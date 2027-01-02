@@ -6,6 +6,14 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
+### Added
+
+- `vfox install clang` installs `clang++` too, in the same version. Before, `clang++` was not found, or
+  another compiler on the machine answered. An install takes about 150 MB more on Linux and Windows. The
+  README lists [the versions that build C++ programs](../README.md#c) and what the older ones need.
+  Reinstall a version you already have to add it, for example `vfox install --reinstall clang@23.1.7`
+  ([#28](https://github.com/version-fox/vfox-clang/issues/28)).
+
 ### Fixed
 
 - `vfox search clang` lists 22.1.4 to 22.1.8 and 23.1.0 to 23.1.5, and they can be installed. The

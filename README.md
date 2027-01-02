@@ -60,6 +60,24 @@ After `vfox migrate` or a move of the vfox home, reinstall each clang version
 installed by the plugin, for example `vfox install --reinstall --yes clang@23.1.7`.
 The [launchers still point to the old directory](docs/troubleshooting.md#clang-stops-working-after-a-move).
 
+## C++
+
+`clang++` is installed with `clang`, in the same version. It uses the C++ standard library of this table.
+The oldest and the newest release of each major version were tried with a small program:
+
+| Platform | C++ standard library | Versions that built the program |
+| :------- | :------------------- | :------------------------------ |
+| Linux    | installed with clang, from conda-forge | 19.1.0 and later; for older ones see below |
+| macOS    | the one of Xcode | 16.0.0 and later with Xcode 16.4 on x86_64, except 17.0.1 (see [macOS limitations](#macos-limitations)) |
+| Windows  | the one of Visual Studio; install its C++ build tools | 22.1.0 and later with Visual Studio 2026 (MSVC 14.52), which refuses older ones |
+
+Clang 18 and older on Linux need the C++ library of the system. Install your distribution's `g++` and name it
+to `clang++`. On Debian 13 (x86_64) this worked for 9.0.1 to 18.1.8:
+
+``` shell
+clang++ --gcc-toolchain=/usr --sysroot=/ main.cpp -o main
+```
+
 ## Use a clang that is already installed
 
 If LLVM is already on the machine, for example from Homebrew, the LLVM installer, apt or
