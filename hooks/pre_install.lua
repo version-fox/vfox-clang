@@ -73,6 +73,8 @@ function PLUGIN:PreInstall(ctx)
     return {
         url = url,
         version = version,
+        -- With --as, vfox puts the copy name in sdkInfo.version. Keep the release for PostInstall.
+        note = version,
         -- nil: vfox prints that no checksum is provided and installs without the check.
         sha256 = fetchChecksum(url),
     }

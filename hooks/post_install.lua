@@ -17,5 +17,9 @@ local pixi = require("pixi")
 --- Installs clang from conda-forge with the pixi that PreInstall downloaded.
 function PLUGIN:PostInstall(ctx)
     local sdkInfo = ctx.sdkInfo["clang"]
-    pixi.install(sdkInfo.path, sdkInfo.version)
+    local version = sdkInfo.note
+    if version == nil or version == "" then
+        version = sdkInfo.version
+    end
+    pixi.install(sdkInfo.path, version)
 end

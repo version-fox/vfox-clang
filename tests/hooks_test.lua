@@ -13,7 +13,8 @@
 -- limitations under the License.
 
 -- The hooks as vfox calls them: PreInstall resolves the version, the pixi archive
--- and its SHA-256, EnvKeys puts the binaries on PATH, Detect finds system installs.
+-- and its SHA-256, PostInstall runs pixi, EnvKeys puts the binaries on PATH,
+-- Detect finds system installs.
 local test = require("vfox.test")
 
 -- Closures read state's fields when they run; see util_test.lua. The version list
@@ -79,6 +80,19 @@ keys = plugin:EnvKeys({ path = "C:\\clang-22.1.3" })
 expect(keys[1].value, "C:\\clang-22.1.3\\bin", "EnvKeys windows value")
 RUNTIME.osType = "linux"
 
+-- With --as, vfox uses the copy name for the path and sdkInfo.version (issue #38).
+local installed = {}
+require("pixi").install = function(path, version)
+    installed.path = path
+    installed.version = version
+end
+local function checkCopy(install, release)
+    local copy = { path = "/opt/clang-mycopy", version = "mycopy", note = install.note }
+    plugin:PostInstall({ sdkInfo = { clang = copy } })
+    expect(installed.path, copy.path, "pixi installs into the copy")
+    expect(installed.version, release, "pixi receives the resolved clang version")
+end
+
 -- PreInstall: latest is the first version, and the archive matches the platform.
 -- pixi publishes no .sha256 here, so PreInstall returns no checksum and vfox warns.
 state.answer = manifest
@@ -88,12 +102,20 @@ expect(install.version, "22.1.3", "latest resolves to the first version")
 expect(install.url, RELEASE .. LINUX_ARCHIVE, "linux archive")
 expect(install.sha256, nil, "no published SHA-256 gives no checksum")
 expect(last_request(), RELEASE .. LINUX_ARCHIVE .. ".sha256", "the .sha256 is requested next to the archive")
+checkCopy(install, "22.1.3")
 
 -- A published SHA-256 is returned, so vfox checks the archive before it unpacks it.
 state.checksum = { status_code = 200, body = LINUX_DIGEST .. "  " .. LINUX_ARCHIVE .. "\n" }
 install = plugin:PreInstall({ version = "22.1.0" })
 expect(install.version, "22.1.0", "a listed version resolves to itself")
 expect(install.sha256, LINUX_DIGEST, "the published SHA-256 is returned")
+checkCopy(install, "22.1.0")
+
+-- A plain install without a note still has the release in sdkInfo.version.
+plugin:PostInstall({ sdkInfo = { clang = { path = "/opt/clang-22.1.3", version = "22.1.3" } } })
+expect(installed.version, "22.1.3", "plain install without a note")
+plugin:PostInstall({ sdkInfo = { clang = { path = "/opt/clang-22.1.0", version = "22.1.0", note = "" } } })
+expect(installed.version, "22.1.0", "plain install with an empty note")
 
 RUNTIME.osType = "darwin"
 RUNTIME.archType = "arm64"

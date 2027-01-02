@@ -27,6 +27,8 @@ What changed in each release, as a user notices it. GitHub's release pages list 
   ([#39](https://github.com/version-fox/vfox-clang/issues/39)).
 - On macOS, clang 14 and 15 can now find system headers such as `stdio.h`. If `SDKROOT` is unset,
   the plugin uses the SDK path reported by `xcrun` ([#40](https://github.com/version-fox/vfox-clang/issues/40)).
+- `vfox install clang@18.1.8 --as mycopy` now installs clang 18.1.8 under the name `mycopy`.
+  `vfox install --reinstall clang@mycopy` keeps the same version ([#38](https://github.com/version-fox/vfox-clang/issues/38)).
 
 ## 0.5.5 (2026-11-24)
 
