@@ -60,6 +60,44 @@ After `vfox migrate` or a move of the vfox home, reinstall each clang version
 installed by the plugin, for example `vfox install --reinstall --yes clang@23.1.7`.
 The [launchers still point to the old directory](docs/troubleshooting.md#clang-stops-working-after-a-move).
 
+## C++
+
+`clang++` is installed with `clang`, in the same version. It uses the C++ standard library of this table.
+The oldest and the newest release of each major version were tried with a small program:
+
+| Platform | C++ standard library | Versions that built the program |
+| :------- | :------------------- | :------------------------------ |
+| Linux    | installed with clang, from conda-forge | 19.1.0 and later; for older ones see below |
+| macOS    | the one of Xcode | 19.1.0 and later; for older ones see below |
+| Windows  | the one of Visual Studio; install its C++ build tools | 22.1.0 and later with Visual Studio 2026 (MSVC 14.52), which refuses older ones |
+
+Clang 18 and older on Linux need the C++ library of the system. Install your distribution's `g++` and name it
+to `clang++`. On Debian 13 (x86_64) this worked for 9.0.1 to 18.1.8:
+
+``` shell
+clang++ --gcc-toolchain=/usr --sysroot=/ main.cpp -o main
+```
+
+A program built on Linux with 19.1.0 to 20.1.7 or 21.1.0 to 21.1.6 loads the `libstdc++` of the system. Where that
+one is older, as on Debian 12 and Ubuntu 22.04, the program stops with ``version `GLIBCXX_3.4.32' not found``.
+Put the library into the program instead:
+
+``` shell
+clang++ -static-libstdc++ main.cpp -o main
+```
+
+Some versions on Linux build nothing, C included, when the install path has a space
+([#51](https://github.com/version-fox/vfox-clang/issues/51)).
+
+The C++ library of a new Xcode refuses many older versions of clang on macOS.
+C programs do not use it. These were tried:
+
+| Xcode | Target | Built the program | Did not build it |
+| :---- | :----- | :---------------- | :--------------- |
+| 26.6  | arm64  | 13.0.1, 16.0.6, 17.0.6, 18.1.8 | 9.0.1, 11.0.0, 12.0.1, 13.0.0, 14.0.6, 15.0.7, 16.0.0–16.0.5, 17.0.1–17.0.5, 18.1.1 |
+| 16.4  | arm64  | 13.0.1, 16.0.0, 16.0.6, 17.0.1, 17.0.2, 17.0.6, 18.1.1, 18.1.8 | 14.0.6, 15.0.7 |
+| 16.4  | x86_64 | 16.0.0, 16.0.6, 17.0.6, 18.1.1, 18.1.8 | the oldest and the newest of 9 to 15; 17.0.1, which builds no C either (see [macOS limitations](#macos-limitations)) |
+
 ## Use a clang that is already installed
 
 If LLVM is already on the machine, for example from Homebrew, the LLVM installer, apt or

@@ -21,7 +21,8 @@ The three CI jobs run the same five scenarios, from `tests/e2e/common/scenarios.
    fake GitHub serves a version whose pixi always fails.
 4. **Install with a space in HOME**: the real clang is installed from conda-forge into a home
    directory that contains a space, and the installed `clang --version` must name the version
-   (issue #5). The pixi archive is checked against the SHA-256 that pixi publishes, so the install
+   (issue #5). The installed `clang++` must build a C++ program that names the same version when it
+   runs (issue #28). The pixi archive is checked against the SHA-256 that pixi publishes, so the install
    prints `Verifying checksum` and no warning about a missing checksum (issue #14).
    The test then renames the sandbox's `.vfox` directory and sets `VFOX_HOME` to its new
    path. The old launcher must fail. After `vfox install --reinstall`, `vfox exec` must
@@ -78,13 +79,14 @@ cd tests\e2e
 go test -v -timeout 55m -run TestE2E .\windows
 ```
 
-The suite is skipped on any other host.
+The suite is skipped on any other host. The C++ program of the install scenario needs the C++ build
+tools of Visual Studio, as clang on Windows has no standard library of its own.
 
 ## macOS
 
 On a Mac with Xcode 16.3 or newer, run this check from the repository root.
 It installs clang 17.0.6, 18.1.1 and 19.1.0 in a temporary home. For each release it compiles,
-links and runs a C program that prints the compiler version
+links and runs a C and a C++ program that print the compiler version
 ([#39](https://github.com/version-fox/vfox-clang/issues/39)). Set `DEVELOPER_DIR` to select
 a particular Xcode installation.
 

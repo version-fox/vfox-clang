@@ -6,6 +6,10 @@
 
 ## 未发布
 
+### 新增
+
+- `vfox install clang` 现在会同时安装相同版本的 `clang++`。此前会找不到 `clang++`，或者实际运行的是机器上的另一个编译器。在 Linux 和 Windows 上，每次安装会多占用约 150 MB。README 列出了[能构建 C++ 程序的版本](../../README_CN.md#c)以及更早版本所需的条件。已安装的版本需要重新安装才会有 `clang++`，例如 `vfox install --reinstall clang@23.1.7`（[#28](https://github.com/version-fox/vfox-clang/issues/28)）。
+
 ### 修复
 
 - `vfox search clang` 现在会列出 22.1.4 至 22.1.8 和 23.1.0 至 23.1.5，这些版本也可以安装了。此前更新版本列表时只会加入当时最新的版本，其余版本都被漏掉。插件会下载该列表，因此 0.5.5 同样受益（[#27](https://github.com/version-fox/vfox-clang/issues/27)）。
