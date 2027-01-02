@@ -32,13 +32,13 @@ What changed in each release, as a user notices it. GitHub's release pages list 
   traceback on x86_64, and on arm64 it reported success for a clang that could not start
   ([#29](https://github.com/version-fox/vfox-clang/issues/29)). See
   [troubleshooting.md](troubleshooting.md#unsupported-system-conda-forges-clang-needs-glibc).
+- Older vfox releases, such as 0.6.10 to 0.10.0, no longer crash when the plugin refuses an install, for
+  example of a version that `vfox search clang` does not list.
 
 ## 0.5.5 (2026-11-24)
 
 ### Added
 
-- Older vfox releases, such as 0.6.10 to 0.10.0, no longer crash when the plugin refuses an install, for
-  example of a version that `vfox search clang` does not list
 - Windows arm64: the plugin installs clang there, from pixi's `pixi-aarch64-pc-windows-msvc.zip` and
   conda-forge's `win-arm64` packages ([#18](https://github.com/version-fox/vfox-clang/issues/18)).
   See [Platforms](../README.md#platforms).
