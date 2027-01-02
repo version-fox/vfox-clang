@@ -78,6 +78,17 @@ to `clang++`. On Debian 13 (x86_64) this worked for 9.0.1 to 18.1.8:
 clang++ --gcc-toolchain=/usr --sysroot=/ main.cpp -o main
 ```
 
+A program built on Linux with 19.1.0 to 20.1.7 or 21.1.0 to 21.1.6 loads the `libstdc++` of the system. Where that
+one is older, as on Debian 12 and Ubuntu 22.04, the program stops with ``version `GLIBCXX_3.4.32' not found``.
+Put the library into the program instead:
+
+``` shell
+clang++ -static-libstdc++ main.cpp -o main
+```
+
+Some versions on Linux build nothing, C included, when the install path has a space
+([#51](https://github.com/version-fox/vfox-clang/issues/51)).
+
 ## Use a clang that is already installed
 
 If LLVM is already on the machine, for example from Homebrew, the LLVM installer, apt or

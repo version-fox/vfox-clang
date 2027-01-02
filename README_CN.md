@@ -72,6 +72,14 @@ vfox use clang@22.1.3
 clang++ --gcc-toolchain=/usr --sysroot=/ main.cpp -o main
 ```
 
+在 Linux 上，用 19.1.0 至 20.1.7 或 21.1.0 至 21.1.6 构建的程序会加载系统的 `libstdc++`。如果系统的版本较旧（例如 Debian 12 和 Ubuntu 22.04），程序会以 ``version `GLIBCXX_3.4.32' not found`` 停止。请改为把该库链接进程序：
+
+``` shell
+clang++ -static-libstdc++ main.cpp -o main
+```
+
+在 Linux 上，如果安装路径包含空格，部分版本无法构建任何程序，包括 C 程序（[#51](https://github.com/version-fox/vfox-clang/issues/51)）。
+
 ## 使用本机已有的 clang
 
 如果机器上已经装了 LLVM，例如来自 Homebrew、LLVM 安装程序、apt 或 Visual Studio，
