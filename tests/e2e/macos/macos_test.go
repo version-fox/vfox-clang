@@ -64,18 +64,28 @@ func TestE2ELink(t *testing.T) {
 #endif
 int main(void) { puts(__clang_version__); return 0; }
 `
-	if err := os.WriteFile(filepath.Join(dir, "main.c"), []byte(source), 0o600); err != nil {
-		t.Fatal(err)
+	const cxxSource = `#include <iostream>
+#ifdef __apple_build_version__
+#error expected conda-forge clang
+#endif
+int main() { std::cout << __clang_version__ << std::endl; }
+`
+	for name, text := range map[string]string{"main.c": source, "main.cpp": cxxSource} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	// 18.1.1 needs SDK discovery and 19.1.0 does not bundle a usable linker.
 	for _, version := range []string{"17.0.6", "18.1.1", "19.1.0"} {
 		t.Run(version, func(t *testing.T) {
 			run(t, vfox, "install", "clang@"+version, "-y")
-			probe := "probe-" + version
-			run(t, vfox, "exec", "clang@"+version, "--", "clang", "main.c", "-o", probe)
-			got, _, _ := strings.Cut(run(t, filepath.Join(dir, probe)), " ")
-			if got != version {
-				t.Fatalf("program built with clang %q, want %q", got, version)
+			for compiler, file := range map[string]string{"clang": "main.c", "clang++": "main.cpp"} {
+				probe := compiler + "-" + version
+				run(t, vfox, "exec", "clang@"+version, "--", compiler, file, "-o", probe)
+				got, _, _ := strings.Cut(run(t, filepath.Join(dir, probe)), " ")
+				if got != version {
+					t.Fatalf("program built with %s %q, want %q", compiler, got, version)
+				}
 			}
 		})
 	}

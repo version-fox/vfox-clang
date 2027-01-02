@@ -68,12 +68,15 @@ local args = {}
 for line in io.lines(install .. "/args.txt") do
     table.insert(args, line)
 end
-check(#args == 5, "five arguments, got " .. #args)
+check(#args == 8, "eight arguments, got " .. #args)
 check(args[1] == "global", "argument 1: " .. tostring(args[1]))
 check(args[2] == "install", "argument 2: " .. tostring(args[2]))
-check(args[3] == "-qc", "argument 3: " .. tostring(args[3]))
-check(args[4] == "https://example.invalid/conda-forge&mirror", "channel stays one argument: " .. tostring(args[4]))
-check(args[5] == "clang=22.1.3", "argument 5: " .. tostring(args[5]))
+check(args[3] == "--environment", "argument 3: " .. tostring(args[3]))
+check(args[4] == "clang", "argument 4: " .. tostring(args[4]))
+check(args[5] == "-qc", "argument 5: " .. tostring(args[5]))
+check(args[6] == "https://example.invalid/conda-forge&mirror", "channel stays one argument: " .. tostring(args[6]))
+check(args[7] == "clang=22.1.3", "argument 7: " .. tostring(args[7]))
+check(args[8] == "clangxx=22.1.3", "argument 8: " .. tostring(args[8]))
 
 local home = io.lines(install .. "/home.txt")()
 check(home == install, "PIXI_HOME is the install directory: " .. tostring(home))

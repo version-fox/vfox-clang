@@ -15,6 +15,8 @@
 package common
 
 import (
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -177,6 +179,7 @@ func scenarioInstall(t *testing.T, s *Sandbox) {
 	version := s.T.Run(t, nil, clang, "--version")
 	requireStatus(t, version, 0, clang+" --version")
 	requireOutput(t, version, clang+" --version", "clang version "+latest)
+	requireCxx(t, s, latest)
 
 	// Move just VFOX_HOME. The launchers move with it but still point at the old environment.
 	moved := s.T.Join(s.Home, "moved .vfox")
@@ -195,6 +198,27 @@ func scenarioInstall(t *testing.T, s *Sandbox) {
 	recovered := s.Vfox(t, nil, "exec", "clang@"+latest, "--", s.T.Exe("clang"), "--version")
 	requireStatus(t, recovered, 0, "vfox exec after reinstall")
 	requireOutput(t, recovered, "vfox exec after reinstall", "clang version "+latest, "InstalledDir: "+s.InstallDir())
+}
+
+// requireCxx builds and runs a C++ program with the installed clang++ (issue #28). The
+// program prints the version of its compiler, so another clang++ on PATH does not pass.
+func requireCxx(t *testing.T, s *Sandbox, version string) {
+	t.Helper()
+	const program = `#include <iostream>
+#include <string>
+int main() { std::cout << "built by " << std::string(__clang_version__) << std::endl; }
+`
+	host := filepath.Join(t.TempDir(), "main.cpp")
+	if err := os.WriteFile(host, []byte(program), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	source, built := s.T.Join(s.Home, "main.cpp"), s.T.Join(s.Home, s.T.Exe("main"))
+	s.T.Put(t, host, source)
+	build := s.Vfox(t, nil, "exec", "clang@"+version, "--", s.T.Exe("clang++"), source, "-o", built)
+	requireStatus(t, build, 0, "clang++ main.cpp")
+	ran := s.T.Run(t, nil, built)
+	requireStatus(t, ran, 0, built)
+	requireOutput(t, ran, built, "built by "+version)
 }
 
 // scenarioDetect puts a clang in a folder that CONDA_PREFIX names, then links it

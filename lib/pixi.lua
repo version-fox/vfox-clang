@@ -98,20 +98,23 @@ function pixi.binary(path)
     return util.join(path, "pixi")
 end
 
---- Returns the command that installs clang into the pixi home, without the
+--- Returns the command that installs clang and clang++ into the pixi home, without the
 --- redirection of its output. The executable and every argument are quoted for
 --- the platform's shell, so an install path with a space works.
 function pixi.command(path, version)
     local channel = util.env("Conda_Forge", "conda-forge")
+    -- clang++ is a package of its own. One environment for both keeps them one install.
     -- Even patch releases differ in whether they bundle ld64. Ask for it in
     -- clang's environment on macOS, without exposing it on the user's PATH.
     return util.quote(pixi.binary(path))
         .. " global install "
         .. (util.osType() == "darwin" and "--with ld64 " or "")
-        .. "-qc "
+        .. "--environment clang -qc "
         .. util.quote(channel)
         .. " "
         .. util.quote("clang=" .. version)
+        .. " "
+        .. util.quote("clangxx=" .. version)
 end
 
 --- Wraps a command so that its standard output is discarded. cmd.exe needs the
