@@ -6,8 +6,13 @@
 
 ## 未发布
 
+### 新增
+
+- `vfox link --detect clang` 现在能找到 [mise](https://mise.jdx.dev) 安装的 clang，包括 mise 自己安装的，以及 mise 通过本插件安装的。见 [link.md](link.md)（[#44](https://github.com/version-fox/vfox-clang/issues/44)）。
+
 ### 修复
 
+- mise 现在可以通过本插件安装 clang：`mise use vfox:version-fox/vfox-clang`。此前安装会以 `attempt to call field 'setenv' (a nil value)` 停止（[#43](https://github.com/version-fox/vfox-clang/issues/43)）。
 - `vfox search clang` 现在会列出 22.1.4 至 22.1.8 和 23.1.0 至 23.1.5，这些版本也可以安装了。此前更新版本列表时只会加入当时最新的版本，其余版本都被漏掉。插件会下载该列表，因此 0.5.5 同样受益（[#27](https://github.com/version-fox/vfox-clang/issues/27)）。
 - 在 macOS 上，每次安装 clang 时插件都会请求安装 `ld64`。未设置 `SDKROOT` 时，插件还会为更多版本查找 SDK。部分旧版软件包仍无法链接或运行程序，参见 [macOS 限制](../../README_CN.md#macos-限制)（[#39](https://github.com/version-fox/vfox-clang/issues/39)）。
 - 在 macOS 上，clang 14 和 15 现在可以找到 `stdio.h` 等系统头文件了。如果未设置 `SDKROOT`，插件会使用 `xcrun` 返回的 SDK 路径（[#40](https://github.com/version-fox/vfox-clang/issues/40)）。

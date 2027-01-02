@@ -40,11 +40,19 @@ The plugin looks only at the places below. An installation is a directory that h
 | Windows  | `%ProgramFiles%\Microsoft Visual Studio\<year>\<edition>\VC\Tools\Llvm\{x64,ARM64,}`    | bundled with Visual Studio |
 | Windows  | `%USERPROFILE%\scoop\apps\llvm\current`                                                 | installed by Scoop         |
 | Windows  | `C:\msys64\clang64`, `C:\msys64\ucrt64`                                                 | installed by MSYS2         |
+| All      | `<mise data>/installs/clang/<X.Y.Z>`, and its `Library` folder on Windows               | installed by mise          |
+| All      | `<mise data>/installs/vfox-version-fox-vfox-clang/<X.Y.Z>`                              | installed by mise          |
 | All      | `$CONDA_PREFIX`, when set                                                               | pointed to by CONDA_PREFIX |
 
 Folder names are matched as follows. In the system library directories `/usr/lib` and
 `/usr/lib64`, only `llvm-<N>` and `llvm<N>` match. In `/opt` and in Homebrew's `opt`
 directories, any name that starts with `llvm` matches, so `llvm@18` is found too.
+
+`<mise data>` is the data directory of [mise](https://mise.jdx.dev/directories.html):
+`$MISE_DATA_DIR`, else `$XDG_DATA_HOME/mise`, else `~/.local/share/mise`, or
+`%LOCALAPPDATA%\mise` on Windows. Only folders named after a full version are read, as
+`20` and `latest` are aliases of them. `mise uninstall` removes the files that a link
+points at.
 
 ## Rules
 

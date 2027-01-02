@@ -98,14 +98,21 @@ function pixi.binary(path)
     return util.join(path, "pixi")
 end
 
---- Returns the command that installs clang into the pixi home, without the
---- redirection of its output. The executable and every argument are quoted for
---- the platform's shell, so an install path with a space works.
+--- Returns the command that installs clang into path, without the redirection of
+--- its output. PIXI_HOME=path puts the clang binaries into path/bin. The command sets
+--- it, because the Lua runtimes of vfox and mise share no way to. The executable and
+--- every argument are quoted for the platform's shell, so an install path with a space
+--- works.
 function pixi.command(path, version)
     local channel = util.env("Conda_Forge", "conda-forge")
+    local home = "PIXI_HOME=" .. util.quote(path) .. " "
+    if util.isWindows() then
+        home = "set " .. util.quote("PIXI_HOME=" .. path) .. " && "
+    end
     -- Even patch releases differ in whether they bundle ld64. Ask for it in
     -- clang's environment on macOS, without exposing it on the user's PATH.
-    return util.quote(pixi.binary(path))
+    return home
+        .. util.quote(pixi.binary(path))
         .. " global install "
         .. (util.osType() == "darwin" and "--with ld64 " or "")
         .. "-qc "
@@ -114,23 +121,17 @@ function pixi.command(path, version)
         .. util.quote("clang=" .. version)
 end
 
---- Wraps a command so that its standard output is discarded. cmd.exe needs the
---- whole line in quotes when its program is quoted, so Windows gets the outer pair.
+--- Returns a command whose standard output is discarded. On Windows it must not start
+--- with a quote: vfox passes the line to cmd.exe as it is, mise puts a pair of quotes
+--- around it, and cmd.exe would remove a different pair in each.
 function pixi.silenced(command)
-    if util.isWindows() then
-        return '"' .. command .. ' > nul"'
-    end
-    return command .. " > /dev/null"
+    return command .. (util.isWindows() and " > nul" or " > /dev/null")
 end
 
---- Installs clang into path with pixi, using PIXI_HOME=path so the clang binaries
---- land in path/bin. A failed command raises an error instead of exiting the
---- process, so vfox removes the partial install and its lock files.
+--- Installs clang into path with pixi. A failed command raises an error instead of
+--- exiting the process, so vfox removes the partial install and its lock files.
 function pixi.install(path, version)
     local command = pixi.command(path, version)
-    -- vfox's Lua runtime (gopher-lua) provides os.setenv; Lua 5.1 does not.
-    ---@diagnostic disable-next-line: undefined-field
-    os.setenv("PIXI_HOME", path)
     local status = os.execute(pixi.silenced(command))
     if status ~= 0 then
         error("Failed to execute command: " .. command)

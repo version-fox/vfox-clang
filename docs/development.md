@@ -37,11 +37,33 @@ CI runs these checks on every pull request. Each one can be run locally.
 | Offline plugin tests     | `vfox plugin test .`                                                                 | vfox 1.1.0                            |
 | Shell quoting            | `go run github.com/yuin/gopher-lua/cmd/glua@v1.1.1 tests/shell_quoting.lua`          | Go                                    |
 | End-to-end               | `go test -run TestE2E ./linux` and `./windows`, see [e2e.md](e2e.md)                  | Docker, Go                            |
+| mise                     | see [Checking with mise](#checking-with-mise)                                        | mise 2026.12.22, vfox 1.1.1           |
 
 Run the Go commands in `tests/e2e`, and the others in the repository root.
 
 Use the versions above: a newer stylua may format differently, and a newer vfox may behave
 differently from the release the plugin is checked with.
+
+## Checking with mise
+
+The mise workflow (`.github/workflows/mise.yml`) runs on Linux, macOS and Windows. It installs clang
+with mise through the plugin, compiles a C program with it, and then lets `vfox link --detect` find the
+clang that mise installs by itself. To run it by hand, commit your change and use a throwaway data
+directory, so that your own installs stay as they are:
+
+``` shell
+export MISE_DATA_DIR="$(mktemp -d)" VFOX_HOME="$(mktemp -d)"
+mise plugins link --force clang-ci "$PWD"
+mise install clang-ci@21.1.7
+mise exec clang-ci@21.1.7 -- clang --version   # clang version 21.1.7
+
+mise install clang@21.1.7
+git archive --format=zip --output="$VFOX_HOME/clang.zip" HEAD
+vfox add --source "$VFOX_HOME/clang.zip" clang
+vfox link --detect clang --yes                 # lists installs/clang/21.1.7 of that directory
+```
+
+Use a version that no other LLVM on the machine has, as the plugin lists each version once.
 
 ## Writing Lua
 
@@ -56,8 +78,10 @@ differently from the release the plugin is checked with.
   platform does not list, prints its reason and returns no result instead (see
   `hooks/pre_install.lua`). vfox then stops the install with its own message.
 - Quote every path and argument that goes to the shell with `util.quote`, which is single quotes on
-  Unix and double quotes for cmd.exe on Windows. Build Windows command lines with
-  `pixi.silenced`, which wraps the whole line as cmd.exe requires.
+  Unix and double quotes for cmd.exe on Windows. Do not start a Windows command line for
+  `os.execute` with a quote: cmd.exe removes the outer quotes of such a line, and mise adds a pair
+  of its own (see `pixi.silenced`).
+- mise runs the hooks too, in a Lua 5.1 without the functions that vfox adds, such as `os.setenv`.
 - Read a command's output with `read("*a")` and split it into lines yourself. On Windows the handle
   that `io.popen` returns has only `read` and `close`; `lines` exists on Unix alone. A test on Linux
   that calls `lines` passes, and the same code fails on the Windows runner.

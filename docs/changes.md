@@ -6,8 +6,17 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ## Unreleased
 
+### Added
+
+- `vfox link --detect clang` finds the clang that [mise](https://mise.jdx.dev) installed, both mise's
+  own and one that mise installed through this plugin. See [link.md](link.md)
+  ([#44](https://github.com/version-fox/vfox-clang/issues/44)).
+
 ### Fixed
 
+- mise can install clang through this plugin, with `mise use vfox:version-fox/vfox-clang`. Before, the
+  install stopped with `attempt to call field 'setenv' (a nil value)`
+  ([#43](https://github.com/version-fox/vfox-clang/issues/43)).
 - `vfox search clang` lists 22.1.4 to 22.1.8 and 23.1.0 to 23.1.5, and they can be installed. The
   version list had skipped every version that was not the newest one when it was updated. It is fixed
   for 0.5.5 too, as the plugin downloads the list
