@@ -75,8 +75,9 @@ Use a version that no other LLVM on the machine has, as the plugin lists each ve
   leaves a marker and a partial directory behind (issue #4). Raise an error for a failure, with a
   message that says what went wrong. An error raised in a hook reaches the user with a Lua stack
   traceback, so a request the plugin cannot serve, such as an unsupported platform or a version the
-  platform does not list, prints its reason and returns no result instead (see
-  `hooks/pre_install.lua`). vfox then stops the install with its own message.
+  platform does not list, prints its reason and returns no result instead, through `refusal` in
+  `hooks/pre_install.lua`, as vfox before 1.0.0 can crash on `nil`. vfox then stops the install
+  with its own message.
 - Quote every path and argument that goes to the shell with `util.quote`, which is single quotes on
   Unix and double quotes for cmd.exe on Windows. Do not start a Windows command line for
   `os.execute` with a quote: cmd.exe removes the outer quotes of such a line, and mise adds a pair

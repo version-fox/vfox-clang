@@ -198,6 +198,30 @@ expect(#searchReasons, 1, "the search on musl prints the reason once")
 expect(searchReasons[1], reasons[1], "the search prints the reason the install prints")
 expect(#state.requested, requestsBeforeMusl, "musl requests nothing")
 
+-- vfox before 1.0.0 crashes on nil, so it gets an empty table, which vfox.test hands back with
+-- vfox's own fields in it, all without a value.
+local realVersion = RUNTIME.version
+for version, old in pairs({ ["0.5.1"] = true, ["0.10.0"] = true, ["1.0.0"] = false, ["1.1.1"] = false }) do
+    RUNTIME.version = version
+    for label, request in pairs({
+        ["a musl system"] = function()
+            return withLdd(MUSL, preInstall)
+        end,
+        ["an unlisted version"] = function()
+            return withLdd(GLIBC, function()
+                return plugin:PreInstall({ version = "1.0.0" })
+            end)
+        end,
+    }) do
+        local answer = request()
+        label = label .. " with vfox " .. version
+        expect(type(answer), old and "table" or "nil", label)
+        expect(answer and answer.version, old and "" or nil, label .. ", the version")
+        expect(answer and answer.url, old and "" or nil, label .. ", the archive")
+    end
+end
+RUNTIME.version = realVersion
+
 -- With glibc, or when ldd cannot be asked, nothing changes. Other systems are not asked at all.
 state.checksum = { status_code = 404, body = "Not Found" }
 for _, output in ipairs({ GLIBC, "sh: 1: ldd: not found\n", false }) do
