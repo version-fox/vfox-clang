@@ -104,6 +104,22 @@ and Windows x86_64 and arm64. On any other platform the install stops before it 
 anything. The line after the message, `no installable runtime provided`, is vfox's report of
 that stop. `vfox search clang` lists no version on such a platform, and prints the same message.
 
+## Unsupported system: conda-forge's clang needs glibc
+
+The system uses musl as its C library, as Alpine does, and conda-forge builds its Linux clang for
+glibc. The plugin recognises musl by the output of `ldd --version`. The install stops before it
+downloads anything, and `vfox search clang` lists no version. `vfox install clang@latest` prints only
+`no available versions`, because vfox does not show the message while it looks for the latest version.
+
+Use the clang of the distribution instead. On Alpine:
+
+``` shell
+apk add clang
+vfox link --detect clang
+```
+
+This needs vfox 1.1.0 or later; see [link.md](link.md).
+
 ## unexpected EOF while downloading
 
 The connection was cut in the middle of a download, most often on an unstable network or a

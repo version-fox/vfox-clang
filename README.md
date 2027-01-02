@@ -11,7 +11,8 @@ your platform. Not every platform has every version; see [Platforms](#platforms)
 
 - [vfox](https://github.com/version-fox/vfox) 0.5.1 or later. Linking clang that is already on the machine
   (`vfox link --detect clang`) needs vfox 1.1.0 or later; see [docs/link.md](docs/link.md).
-- Linux (x86_64, arm64), macOS (x86_64, arm64) or Windows (x86_64, arm64).
+- Linux with glibc (x86_64, arm64), macOS (x86_64, arm64) or Windows (x86_64, arm64). On Alpine and other
+  Linux systems with musl, [use the distribution's clang](docs/troubleshooting.md#unsupported-system-conda-forges-clang-needs-glibc).
 - Network access to GitHub and conda-forge while installing. See [Mirrors](#mirrors)
   for networks where they are slow or blocked.
 
@@ -113,6 +114,8 @@ conda-forge such as `https://prefix.dev/conda-forge`. Set them before the comman
 | macOS        | arm64        | `pixi-aarch64-apple-darwin.tar.gz`              |
 | Windows      | x86_64       | `pixi-x86_64-pc-windows-msvc.zip`               |
 | Windows      | arm64        | `pixi-aarch64-pc-windows-msvc.zip`              |
+
+The `-musl` in the Linux archive names is pixi's own static build. The clang it installs needs glibc.
 
 Install paths may contain spaces, as a Windows user profile or a macOS account name
 often does.
