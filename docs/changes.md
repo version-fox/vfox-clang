@@ -8,6 +8,10 @@ What changed in each release, as a user notices it. GitHub's release pages list 
 
 ### Fixed
 
+- `vfox search clang` lists 22.1.4 to 22.1.8 and 23.1.0 to 23.1.5, and they can be installed. The
+  version list had skipped every version that was not the newest one when it was updated. It is fixed
+  for 0.5.5 too, as the plugin downloads the list
+  ([#27](https://github.com/version-fox/vfox-clang/issues/27)).
 - On macOS, the plugin requests `ld64` for every clang install and finds the SDK for additional
   releases when `SDKROOT` is unset. Some older packages still fail to link or run.
   See [macOS limitations](../README.md#macos-limitations)

@@ -86,7 +86,6 @@ if versions.empty?
   STDERR.puts "ERROR: prefix.dev lists no version of clang"
   exit(1)
 end
-latestClangVersion = versions.first[0]
 platforms = versions.to_h
 conda = vlist["conda-forge"]
 
@@ -98,10 +97,12 @@ unless missing.empty?
   exit(1)
 end
 
-if conda[0] != latestClangVersion
-  conda.unshift(latestClangVersion)
-  puts "Clang has an updated version: #{latestClangVersion}"
-end
+# Every version from the newest down to the oldest one of the list: conda-forge can publish several between two runs.
+oldest = versions.rindex! { |version, _| conda.includes?(version) }
+published = versions[0..oldest].map(&.first)
+added = published - conda
+puts "Clang has new versions: #{added.join(", ")}" unless added.empty?
+conda = vlist["conda-forge"] = published
 
 SUBDIRS.each do |subdir|
   listed = conda.select { |version| platforms[version].includes?(subdir) }
