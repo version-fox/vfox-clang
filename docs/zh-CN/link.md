@@ -36,9 +36,13 @@ vfox use clang@19.1.7
 | Windows | `%ProgramFiles%\Microsoft Visual Studio\<年份>\<版本>\VC\Tools\Llvm\{x64,ARM64,}`        | 随 Visual Studio 提供        |
 | Windows | `%USERPROFILE%\scoop\apps\llvm\current`                                                 | 由 Scoop 安装                |
 | Windows | `C:\msys64\clang64`、`C:\msys64\ucrt64`                                                 | 由 MSYS2 安装                |
+| 全部    | `<mise 数据目录>/installs/clang/<X.Y.Z>`，Windows 上是其中的 `Library` 目录              | 由 mise 安装                 |
+| 全部    | `<mise 数据目录>/installs/vfox-version-fox-vfox-clang/<X.Y.Z>`                          | 由 mise 安装                 |
 | 全部    | `$CONDA_PREFIX`（已设置时）                                                             | 由 CONDA_PREFIX 指定         |
 
 目录名的匹配规则如下。在系统库目录 `/usr/lib` 和 `/usr/lib64` 中，只匹配 `llvm-<N>` 与 `llvm<N>`。在 `/opt` 以及 Homebrew 的 `opt` 目录中，任何以 `llvm` 开头的名字都会匹配，因此 `llvm@18` 也能被找到。
+
+`<mise 数据目录>` 指 [mise](https://mise.jdx.dev/directories.html) 的数据目录：依次取 `$MISE_DATA_DIR`、`$XDG_DATA_HOME/mise`，都未设置时为 `~/.local/share/mise`，Windows 上为 `%LOCALAPPDATA%\mise`。插件只读取以完整版本号命名的目录，因为 `20` 和 `latest` 只是它们的别名。`mise uninstall` 会删除链接所指向的文件。
 
 ## 规则
 

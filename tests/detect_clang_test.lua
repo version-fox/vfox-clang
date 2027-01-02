@@ -182,6 +182,56 @@ state.env.ProgramFiles = "C:\\Users\\John Doe\\.VFOX\\sdks"
 install("C:\\Users\\John Doe\\.VFOX\\sdks\\LLVM", "clang version 18.1.8\n")
 expect(#detect.find_all(), 0, "windows vfox install is out")
 
+-- mise: full versions of its own clang and of this plugin's installs, not the aliases
+-- that point at them. MISE_DATA_DIR comes before XDG_DATA_HOME, which comes before HOME.
+for _, os_type in ipairs({ "linux", "darwin" }) do
+    for _, case in ipairs({
+        { data = "/home/u/.local/share/mise", env = {} },
+        { data = "/xdg/mise", env = { XDG_DATA_HOME = "/xdg" } },
+        { data = "/mise data", env = { XDG_DATA_HOME = "/xdg", MISE_DATA_DIR = "/mise data" } },
+    }) do
+        reset(os_type)
+        state.env = case.env
+        state.env.HOME = "/home/u"
+        local own = case.data .. "/installs/clang"
+        local through_plugin = case.data .. "/installs/vfox-version-fox-vfox-clang"
+        state.children[own] = { "20", "20.1", "20.1.8", "latest" }
+        state.children[through_plugin] = { "21", "21.1.8" }
+        for _, name in ipairs(state.children[own]) do
+            install(own .. "/" .. name, "clang version 20.1.8\n")
+        end
+        install(through_plugin .. "/21", "clang version 21.1.8\n")
+        install(through_plugin .. "/21.1.8", "clang version 21.1.8\n")
+        found = detect.find_all()
+        local label = os_type .. " mise in " .. case.data
+        expect(paths_of(found), through_plugin .. "/21.1.8 " .. own .. "/20.1.8", label)
+        expect(found[1].note, "installed by mise", label .. " note")
+    end
+end
+
+-- On Windows, mise's own clang is in Library, and this plugin's is not.
+for _, case in ipairs({
+    { data = "C:\\Users\\John Doe\\AppData\\Local\\mise", env = {} },
+    { data = "D:\\xdg\\mise", env = { XDG_DATA_HOME = "D:\\xdg" } },
+    { data = "D:\\mise", env = { XDG_DATA_HOME = "D:\\xdg", MISE_DATA_DIR = "D:\\mise" } },
+}) do
+    reset("windows")
+    state.env = case.env
+    state.env.LOCALAPPDATA = "C:\\Users\\John Doe\\AppData\\Local"
+    local own = case.data .. "\\installs\\clang"
+    local through_plugin = case.data .. "\\installs\\vfox-version-fox-vfox-clang"
+    state.children[own] = { "20", "20.1.8" }
+    state.children[through_plugin] = { "21.1.8" }
+    install(own .. "\\20.1.8\\Library", "clang version 20.1.8\n")
+    install(through_plugin .. "\\21.1.8", "clang version 21.1.8\n")
+    found = detect.find_all()
+    expect(
+        paths_of(found),
+        through_plugin .. "\\21.1.8 " .. own .. "\\20.1.8\\Library",
+        "windows mise in " .. case.data
+    )
+end
+
 -- Nothing installed: an empty list.
 reset("linux")
 expect(#detect.find_all(), 0, "nothing found")
