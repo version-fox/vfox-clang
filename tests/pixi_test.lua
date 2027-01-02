@@ -220,6 +220,7 @@ expect(
 )
 expect(state.setenvs.PIXI_HOME, "/opt/clang-22.1.3", "PIXI_HOME")
 expect(state.removed[1], "/opt/clang-22.1.3/pixi", "pixi is removed after the install")
+expect(state.removed[2], "/opt/clang-22.1.3/bin/-clang++", "the misnamed command of clangxx is removed")
 state.env.Conda_Forge = nil
 
 -- A failing pixi raises an error, so vfox can clean up. It does not exit the process.

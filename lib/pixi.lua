@@ -139,6 +139,8 @@ function pixi.install(path, version)
         error("Failed to execute command: " .. command)
     end
     os.remove(pixi.binary(path))
+    -- The clangxx packages of clang 16 and older on Linux also have a command with this name.
+    os.remove(util.join(util.join(path, "bin"), "-clang++"))
 end
 
 return pixi
